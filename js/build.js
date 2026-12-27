@@ -6,7 +6,7 @@
   const H = 2.9, SLAB = 0.3;
   const ROT = { n: 0, s: Math.PI, e: -Math.PI / 2, w: Math.PI / 2 };
   const MOVABLE = new Set(['bed', 'nightstand', 'armchair', 'lounge', 'sofa', 'coffee', 'rug', 'dining', 'stool', 'chair', 'desk', 'bench', 'plant', 'floorlamp', 'sidetable', 'lounger', 'aasan', 'verna', 'boulder', 'tv']);
-  const NOCOLLIDE = new Set(['rodscreen', 'post', 'shower', 'loft', 'planterhole', 'tankfins', 'pergola3', 'rug', 'aasan', 'curtain', 'stepstones', 'tankcover', 'vineplanter', 'fins', 'screen', 'pergola', 'tank', 'pitsteps', 'floatsteps', 'shearwall', 'gate', 'oshower', 'skylight']);
+  const NOCOLLIDE = new Set(['rodscreen', 'post', 'shower', 'loft', 'planterhole', 'tankfins', 'pergola3', 'rug', 'aasan', 'curtain', 'towel', 'stepstones', 'tankcover', 'vineplanter', 'fins', 'screen', 'pergola', 'tank', 'pitsteps', 'floatsteps', 'shearwall', 'gate', 'oshower', 'skylight']);
   const FACADE = new Set(['rodscreen', 'post', 'gate2', 'gatepillar', 'fountain2', 'vgarden', 'planterhole', 'pittable', 'pergola3', 'tankfins', 'vineplanter', 'fins', 'planter', 'pergola', 'poolflush', 'skylight', 'verna', 'gate', 'palm', 'shrub', 'bamboo', 'shearwall', 'fountain', 'greenwall', 'boulder', 'stepstones', 'tank', 'pitbench', 'firetable', 'pitsteps', 'screen', 'lounger', 'bench', 'floatsteps', 'tankcover', 'onyx', 'curtain', 'sofa', 'bed', 'dining', 'tv', 'armchair', 'wardrobe', 'counter', 'island', 'tall', 'mandir', 'lounge', 'coffee', 'rug', 'floorlamp', 'plant', 'sidetable', 'nightstand', 'desk', 'chair', 'fridge', 'stool']);
   const roomPts = (r) => r.poly || [[r.r[0], r.r[1]], [r.r[2], r.r[1]], [r.r[2], r.r[3]], [r.r[0], r.r[3]]];
   const rectPts = (r) => [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]];
@@ -33,8 +33,8 @@
       marble: tx('#BFAE9A', { roughness: 0.22 }, {}, 3), marbleFloor: tx('#BFAE9A', { roughness: 0.22 }, {}, 3),   // slab (tops, steps, walls) + the same stone laid as floor tiles with joints
       wall: tx('#F0ECE1', { roughness: 0.95, normalScale: new T.Vector2(0.18, 0.18) }, { n: 'plaster_n.jpg' }, 2.2),
       ceiling: std('#F0ECE1', { roughness: 1 }),
-      kota: tx('#87705C', { roughness: 0.62 }, { c: 'stone_c.jpg', n: 'stone_n.jpg' }, 1.2),
-      kotaPol: tx('#8F7B68', { roughness: 0.3 }, { c: 'stone_c.jpg' }, 1.2),
+      kota: tx('#FFFFFF', { roughness: 0.62 }, { c: 'kota_floor_c.jpg', n: 'kota_floor_n.jpg' }, 1.22), kotaWall: tx('#FFFFFF', { roughness: 0.24 }, { c: 'kota_wall_c.jpg' }, 1.22),   // Stones BOQ: Kota Brown, leather finish on the floor, polished on the walls
+      kotaPol: tx('#FFFFFF', { roughness: 0.24 }, { c: 'kota_wall_c.jpg' }, 1.22),
       kotaGreen: tx('#84948A', { roughness: 0.85 }, { c: 'stone_c.jpg', n: 'stone_n.jpg' }, 1.2),
       limeGrey: tx('#9C9B95', { roughness: 0.9 }, { c: 'stone_c.jpg', n: 'stone_n.jpg' }, 1.2),
       limeYellow: tx('#D0BC92', { roughness: 0.9 }, { c: 'stone_c.jpg', n: 'stone_n.jpg' }, 1.5),
@@ -62,11 +62,11 @@
       statuario: tx('#FFFFFF', { roughness: 0.2 }, { c: 'marble_white_c.jpg' }, 3),
       frosted: new T.MeshPhysicalMaterial({ color: '#F4F4F2', transparent: true, opacity: 0.72, roughness: 0.55, metalness: 0, side: T.DoubleSide, depthWrite: false }),
       soil: std('#4A3B2C', { roughness: 1 }),
-      steel: std('#C4C6C8', { roughness: 0.32, metalness: 0.9 }),
+      steel: std('#D2D4D6', { roughness: 0.22, metalness: 0.95, envMapIntensity: 1.35 }),
       brass: std('#BFA066', { roughness: 0.35, metalness: 0.85 }),
       dark: std('#2a2927', { roughness: 0.5, metalness: 0.3 }),
       ceramic: std('#F6F5F2', { roughness: 0.18 }),
-      mirror: std('#E8EDEE', { roughness: 0.03, metalness: 1 }),
+      mirror: std('#F4F7F7', { roughness: 0.03, metalness: 1, envMapIntensity: 1.7 }),
       pot: std('#CFC6B8', { roughness: 0.9 }),
       leaf: std('#4A6B42', { roughness: 0.9 }), leaf2: std('#67884F', { roughness: 0.9 }), leaf3: std('#3A5837', { roughness: 0.9 }),
       trunk: std('#75604A', { roughness: 1 }), rock: tx('#77746E', { roughness: 0.95 }, { n: 'stone_n.jpg' }, 1),
@@ -199,7 +199,7 @@
   const isMovable = (f) => { const d = CAT.defFor(f); return d ? !d.fixed : MOVABLE.has(f.t) || !!f.added; };
   function buildFurn(f, opt = {}) {
     if (CAT.defFor(f)) return CAT.build(f, { M: matsFor(opt.floorId || 'f1'), floorId: opt.floorId || 'f1', lite: !!opt.shell });
-    const m = matsFor(opt.floorId || 'f1'), face = f.face || 'n', swap = face === 'e' || face === 'w';
+    const fm = matsFor(opt.floorId || 'f1'), m = f.slot && fm[f.slot] ? Object.assign(Object.create(fm), { wood: fm[f.slot] }) : fm, face = f.face || 'n', swap = face === 'e' || face === 'w';
     let w = swap ? f.d : f.w, d = swap ? f.w : f.d, hw = w / 2, hd = d / 2;
     const g = new T.Group(); const lite = opt.shell;
     switch (f.t) {
@@ -501,10 +501,21 @@
         pv.userData.door = { open: true, openA, target: openA, seg }; g.add(pv); if (DOORS) DOORS.push(pv);
       }
     }
+    else if (t === 'd' && (o.frame || o.pocket)) {                                          // cased opening without a leaf; `pocket` adds a translucent panel that slides along the wall (side -1 | 1)
+      g.add(box(len, H - 2.15, th, m.wall, 0, 2.15, 0)); for (const s of [-1, 1]) g.add(box(0.04, 2.15, th + 0.04, m.wood, s * (len / 2 - 0.02), 0, 0, false)); g.add(box(len, 0.04, th + 0.04, m.wood, 0, 2.11, 0, false));
+      if (o.pocket) {                                                                       // two narrow panels, telescoping: open, they stack on the short wall beside the opening
+        const pw = len / 2 + 0.02, open = -(len / 2 + pw / 2 - 0.03), pair = [];
+        for (const k of [0, 1]) { const pv = new T.Group(), shut = (k ? 1 : -1) * (len / 4 - 0.005); pv.userData.keep = true; pv.position.set(open, 0, o.pocket * (th / 2 + 0.03 + k * 0.03));
+          pv.add(box(pw, 2.06, 0.01, m.frosted, 0, 0.02, 0, false)); for (const s of [-1, 1]) pv.add(box(0.02, 2.08, 0.022, m.dark, s * (pw / 2 - 0.01), 0.01, 0, false)); for (const y of [0.01, 2.07]) pv.add(box(pw, 0.02, 0.022, m.dark, 0, y, 0, false)); if (k) pv.add(box(0.012, 0.3, 0.04, m.steel, pw / 2 - 0.05, 0.95, 0, false));
+          pv.userData.door = { open: true, slide: true, shutX: shut, openX: open, target: open, pair, ...(k ? {} : { seg: { x1, y1, x2, y2, r: 0.05 } }) }; pair.push(pv); g.add(pv); if (DOORS) DOORS.push(pv); }
+        g.add(box(len + pw, 0.03, 0.07, m.dark, -pw / 2 + 0.02, 2.1, o.pocket * (th / 2 + 0.045), false));
+      }
+    }
     else if (t === 'd') { g.add(box(len, H - 2.15, th, m.wall, 0, 2.15, 0)); if (len < 1.3 && (floor.id !== 'g' || o.leaf) && !(floor.openAir && floor.id === 't' && x1 === 1.38) && !(y1 === y2 && Math.abs(y1 - 13.85) < 0.01)) { for (const s of [-1, 1]) g.add(box(0.05, 2.15, th + 0.04, m.wood, s * (len / 2 - 0.025), 0, 0, false)); g.add(box(len, 0.05, th + 0.04, m.wood, 0, 2.1, 0, false));
-      const pv = new T.Group(), lw = len - 0.12; pv.position.set(-len / 2 + 0.06, 0, th / 2 + 0.025); pv.userData.keep = true;   // leaf on the wall face, so open it folds flat against the wall
-      pv.add(box(lw, 2.08, 0.04, m.wood, lw / 2, 0.01, 0)); for (const s of [-1, 1]) pv.add(box(0.02, 0.02, 0.14, m.brass, lw - 0.08, 1.02, s * 0.04, false));
-      const openA = -Math.PI * 0.98; pv.rotation.y = openA; pv.userData.door = { open: true, openA, target: openA, seg: { x1, y1, x2, y2, r: 0.05 } }; g.add(pv); if (DOORS) DOORS.push(pv); } }
+      // the leaf: o.hinge 'a' | 'b' = start or end of the opening, o.side 1 | -1 = which face it hangs on, o.open = angle (default: folded flat against the wall)
+      const pv = new T.Group(), lw = len - 0.12, at = o.hinge === 'b' ? 1 : -1, side = o.side || 1; pv.position.set(at * (len / 2 - 0.06), 0, side * (th / 2 + 0.025)); pv.userData.keep = true;
+      pv.add(box(lw, 2.08, 0.04, m.wood, -at * lw / 2, 0.01, 0)); for (const s of [-1, 1]) pv.add(box(0.12, 0.018, 0.018, m.brass, -at * (lw - 0.1), 1.02, s * 0.05, false), box(0.03, 0.03, 0.05, m.brass, -at * (lw - 0.05), 1.014, s * 0.03, false));
+      const openA = at * side * (o.open ? (o.open * Math.PI) / 180 : Math.PI * 0.98); pv.rotation.y = openA; pv.userData.door = { open: true, openA, target: openA, seg: { x1, y1, x2, y2, r: 0.05 } }; g.add(pv); if (DOORS) DOORS.push(pv); } }
     else if (t === 'r') { g.add(box(len, 1.05, 0.016, m.glass, 0, 0.02, 0, false)); g.add(box(0.04, 1.08, 0.04, m.frame, -len / 2 + 0.02, 0, 0, false)); }   // frameless glass, one thin post at the start
     else if (t === 'c') {                                                                   // compound: 1.5 ft Shine Grey wall; metal fence above, or glass at the back (south)
       g.add(box(len, 0.45, th, m.shineGrey, 0, 0, 0));
@@ -515,6 +526,20 @@
     g.position.set((x1 + x2) / 2, 0, (y1 + y2) / 2); g.rotation.y = -Math.atan2(y2 - y1, x2 - x1); parent.add(g);
     if (t !== 'd' && t !== 'jd' && t !== 'dd') col.push({ x1, y1, x2, y2, r: th / 2 + 0.02 });
 
+  }
+
+  /** polished stone on the walls of a wet room up to 2.1 m, leaving doors, windows and glass free */
+  function tileWalls(r, floor, parent, mat) {
+    const P = roomPts(r), TOP = 2.1, TH = 0.014, inside = (x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [d, e] = P[j]; if ((b > y) !== (e > y) && x < ((d - a) * (y - b)) / (e - b) + a) c = !c; } return c; };
+    P.forEach(([x1, y1], i) => {
+      const [x2, y2] = P[(i + 1) % P.length], hz = Math.abs(y1 - y2) < 0.01, at = hz ? y1 : x1, lo = hz ? Math.min(x1, x2) : Math.min(y1, y2), hi = hz ? Math.max(x1, x2) : Math.max(y1, y2), mid = (lo + hi) / 2, n = (hz ? inside(mid, at + 0.05) : inside(at + 0.05, mid)) ? 1 : -1;
+      for (const w of floor.walls) {
+        const wh = Math.abs(w[1] - w[3]) < 0.01, wv = Math.abs(w[0] - w[2]) < 0.01; if (hz ? !wh : !wv) continue; const wa = hz ? w[1] : w[0]; if (Math.abs(wa - at) > 0.12) continue;
+        const a = Math.max(lo, hz ? Math.min(w[0], w[2]) : Math.min(w[1], w[3])), b = Math.min(hi, hz ? Math.max(w[0], w[2]) : Math.max(w[1], w[3])), t = w[4] || 'w', o = w[5] || {}; if (b - a < 0.03 || (t !== 'w' && t !== 'win')) continue;
+        const ext = floor.id !== 'g' && (wh ? wa <= 0.001 || wa >= floor.h - 0.001 : wa <= 0.001 || wa >= floor.w - 0.001), off = wa + n * ((ext ? 0.1 : 0.06) + TH / 2);
+        for (const [y0, y9] of t === 'w' ? [[0, TOP]] : [[0, Math.min(TOP, (o.s || 0.9) - 0.03)], [o.h || 2.4, TOP]]) { if (y9 - y0 < 0.02) continue; const p = box(b - a, y9 - y0, TH, mat, hz ? (a + b) / 2 : off, y0, hz ? off : (a + b) / 2, false); if (!hz) p.rotation.y = Math.PI / 2; parent.add(p); }
+      }
+    });
   }
 
   /* ============================ stairs (dog-leg, generated from the stair room) ============================ */
@@ -567,6 +592,7 @@
       if (r.kind === 'pit') { const [a, b, c, d] = r.r; for (const [p, q, s, t] of [[a, b, c, b], [c, b, c, d], [c, d, a, d], [a, d, a, b]]) { const wl = box(Math.hypot(s - p, t - q), 0.45, 0.04, m.marble, (p + s) / 2, -0.45, (q + t) / 2); wl.rotation.y = -Math.atan2(t - q, s - p); stat.add(wl); } }
     }
     for (const wl of floor.walls) buildWall(wl, floor, stat, out.col);
+    if (!shell) for (const r of floor.rooms) if (r.kind === 'wet') tileWalls(r, floor, stat, m.kotaWall);
 
     if (floor.dbl) { const [a, b, c, d] = floor.dbl; stat.add(box(0.12, 5.8 - H, d - b, m.wall, a, H, (b + d) / 2)); stat.add(box(0.016, 1.0, d - b - 0.2, m.glass, a + 0.07, H + SLAB + 0.05, (b + d) / 2, false)); }
     if (floor.voidR) { const [a, b, c, d] = floor.voidR, D = H + SLAB;
@@ -612,12 +638,13 @@
     // furniture
     const list = opt.furn || floor.furn;
     list.forEach((f, i) => {
-      const def = CAT.defFor(f); if (shell && !def && !FACADE.has(f.t)) return;
+      const def = CAT.defFor(f); if (shell && (def ? def.group === 'Bathroom' || /^walkin/.test(def.id) : !FACADE.has(f.t))) return;
       const g = buildFurn(f, { shell, floorId: floor.id }); if (!g) return;
       const movable = !shell && isMovable(f);
       g.userData = { ...g.userData, f, idx: f.idx !== undefined ? f.idx : i, movable };
       if (g.userData.light && (!shell || ['onyx', 'firetable', 'poolflush', 'pergola', 'fountain'].includes(f.t))) { const L = g.userData.light; const pl = new T.PointLight(L.color, 1, 7, 1.8); pl.position.set(L.x || 0, L.y, L.z || 0); pl.userData.base = L.i; pl.userData.accent = true; g.add(pl); out.lights.push(pl); }
-      if (movable) { g.userData.keep = true; g.traverse((o) => { o.userData.item = g; }); group.add(g); out.items.push(g); } else stat.add(g);
+      if (movable) { g.userData.keep = true; g.traverse((o) => { o.userData.item = g; }); group.add(g); out.items.push(g); } else if (f.t === 'loft' && !shell) ceil.add(g); else stat.add(g);                // lofts hang over the bathrooms, so the dollhouse view lifts them off with the ceiling
+      if (!shell) g.traverse((o) => { if (o.userData.door) out.doors.push(o); });                                          // wardrobe shutters open like doors
       if (!NOCOLLIDE.has(f.t) && !(f.base < 0 && f.t !== 'pitbench')) { g.userData.boxes = CAT.footprint(f).map((r) => ({ ...r, item: g, t: f.t })); out.boxes.push(...g.userData.boxes); }
     });
     mergeStatic(stat); mergeStatic(ceil);

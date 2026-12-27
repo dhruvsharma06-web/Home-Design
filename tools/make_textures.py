@@ -343,8 +343,28 @@ def marble_white(): return white(7)
 def marble_white_floor(): return tiles(white(8), 4, (176, 170, 160), 0.8)
 
 
+def kota(seed, polished):
+    """Kota Brown limestone in 2 x 2 ft tiles, four to a 1.22 m square: warm khaki brown, soft mottling, faint bedding lines"""
+    n = 1024; h = n // 2; rng = np.random.default_rng(seed)
+    big, mid, fine = cloud(n, seed, 1, 7, 1.4), cloud(n, seed + 1, 6, 40, 1.0), cloud(n, seed + 2, 60, 330, 0.4); bed = streak(n, seed + 3, 420, 16, 0.12)
+    v = 0.016 * big + 0.011 * mid + (0.010 if polished else 0.018) * fine + 0.012 * bed; red = ss(0.4, 2.2, cloud(n, seed + 4, 2, 12, 1.2))
+    img = np.array([156, 138, 117], np.float32) * (1 + v[..., None]); img = mix(img, (158, 132, 106), red * 0.16); out = np.empty_like(img)
+    for r in range(2):
+        for c in range(2):
+            t = np.roll(img, rng.integers(0, n, 2), (0, 1))[:h, :h]; t = np.rot90(t, int(rng.integers(0, 4)))
+            out[r * h:(r + 1) * h, c * h:(c + 1) * h] = t * (1 + rng.uniform(-0.022, 0.022))
+    cov = np.zeros((n, n), np.float32)
+    for e in (0, h): cov[[e, e - 1]] = 1; cov[:, [e, e - 1]] = 1
+    return mix(out, (112, 97, 81), cov * 0.8), cov, 0.9 * fine + 0.8 * mid + 0.5 * bed
+
+
+def kota_floor(): return tone(kota(21, False)[0], '#A19482')
+def kota_wall(): return tone(kota(33, True)[0], '#B4A795')
+def kota_floor_n(): _, cov, hgt = kota(21, False); return normal(hgt * 0.5 - cov * 3, 0.35)
+
+
 JOBS = {f'oak_{k}_{s}.jpg': (lambda f=f, i=i: f()[i]) for k, f in (('grey', oak_grey), ('canterbury', oak_canterbury), ('silver', oak_silver)) for i, s in enumerate('cn')}
-JOBS.update({'marble_beige_c.jpg': marble_beige, 'marble_floor_c.jpg': marble_floor, 'marble_white_c.jpg': marble_white, 'marble_white_floor_c.jpg': marble_white_floor})
+JOBS.update({'marble_beige_c.jpg': marble_beige, 'marble_floor_c.jpg': marble_floor, 'marble_white_c.jpg': marble_white, 'marble_white_floor_c.jpg': marble_white_floor, 'kota_floor_c.jpg': kota_floor, 'kota_wall_c.jpg': kota_wall, 'kota_floor_n.jpg': kota_floor_n})
 
 if __name__ == '__main__':
     want = [os.path.basename(a) for a in sys.argv[1:]]

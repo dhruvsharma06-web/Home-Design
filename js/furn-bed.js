@@ -1,5 +1,5 @@
-/* B4 — the bedroom set from the PDF: two cantilevered oak beds with draped linen, the sliding wardrobes and the Spanish Beige headboard wall.
-   Registers bed-nw, bed-sw, wardrobe-nw, wardrobe-sw, marblewall-sw. Needs finishes.js + catalog.js. */
+/* B4 — the bedroom set from the PDF: two cantilevered oak beds with draped linen and the Spanish Beige headboard wall.
+   Registers bed-nw, bed-sw, marblewall-sw (the wardrobes are in furn-wardrobe.js). Needs finishes.js + catalog.js. */
 (function () {
   const T = window.THREE, AD = window.ADDONS || {}, C = window.B4Catalog, F = window.B4F; if (!T || !C || !F) return;
   const h = C.h, PI = Math.PI, U = AD.BufferGeometryUtils || {};
@@ -12,7 +12,6 @@
   const SW = { sheet: '#E4DCD0', page: '#EDE6D8', cream: '#D9CDBC', clay: '#A08C78', taupe: '#8B7D70', ink: '#2B2A29', joint: '#1B1918', shelf: '#2C2A29', white: '#EEEAE3', leafA: '#4F7440', leafB: '#6C8F50', leafC: '#3C5E35', stem: '#7C8A56', brass: '#A9834A', book: '#C4B6A4', slate: '#5E5B57' }, SK = Object.keys(SW);
   const props = once(() => new T.MeshStandardMaterial({ roughness: 0.72, side: T.DoubleSide, map: canvas(256, 256, (c) => SK.forEach((k, i) => { c.fillStyle = SW[k]; c.fillRect((i % 4) * 64, (i >> 2) * 64, 64, 64); })) }));
   const tint = (m, key) => { const i = SK.indexOf(key), u = ((i % 4) + 0.5) / 4, v = 1 - ((i >> 2) + 0.5) / 4, a = m.geometry.attributes.uv; for (let k = 0; k < a.count; k++) a.setXY(k, u, v); return m; };
-  const blackGlass = once(() => new T.MeshPhysicalMaterial({ color: '#1F2122', roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.05 }));
   const amber = once(() => new T.MeshPhysicalMaterial({ color: '#E9BE84', transparent: true, opacity: 0.24, roughness: 0.05, depthWrite: false, emissive: '#FFB765', emissiveIntensity: 0.12 }));
   /* warm light falling off from a cove, and the soft shade inside a deep niche */
   const fade = (rgb, stops) => canvas(64, 4, (c, w, k) => { const g = c.createLinearGradient(0, 0, w, 0); stops.forEach(([p, a]) => g.addColorStop(p, `rgba(${rgb},${a})`)); c.fillStyle = g; c.fillRect(0, 0, w, k); });
@@ -130,7 +129,7 @@
     if (!lite) { const xl = -(X + bx) / 2, zn = zb + 0.115, a = pr; // left: carafe, bowl and cup, an open book, book and mug
       add(h.lathe([[0.001, 0], [0.036, 0], [0.041, 0.02], [0.038, 0.06], [0.018, 0.095], [0.016, 0.125], [0.022, 0.145]], amber(), xl - 0.08, top, zn, { seg: 24, cast: false })); mug(add, xl + 0.07, top, zn, 0.055, 0.03, 'cream'); mug(add, xl + 0.07, top + 0.028, zn, 0.034, 0.05, 'clay');
       openBook(add, xl + 0.01, 0.485, zn); book(add, xl - 0.07, 0.08, zn, 0.15, 0.028, 0.14, 'book', 0.1); mug(add, xl - 0.07, 0.108, zn, 0.03, 0.022, 'clay'); mug(add, xl + 0.09, 0.08, zn, 0.036, 0.075, 'taupe');
-      const xr = -xl; plant(add, xr + 0.02, top, zn, 1.12); mug(add, xr - 0.07, 0.483, zn, 0.034, 0.062, 'white'); clock(add, xr + 0.075, 0.483, zn);
+      const xr = -xl; plant(add, xr + 0.02, top, zn + 0.055, 1.05); mug(add, xr - 0.07, 0.483, zn, 0.034, 0.062, 'white'); clock(add, xr + 0.075, 0.483, zn);
       spine(add, xr - 0.17, 0.08, zn, 0.026, 0.23, 0.15, 'book'); spine(add, xr - 0.14, 0.08, zn, 0.022, 0.21, 0.15, 'white'); spine(add, xr - 0.105, 0.08, zn, 0.03, 0.22, 0.15, 'cream', 0.12); book(add, xr + 0.08, 0.08, zn, 0.2, 0.03, 0.15, 'white', 0.04); book(add, xr + 0.08, 0.11, zn, 0.19, 0.022, 0.14, 'slate', -0.05); book(add, xr + 0.085, 0.132, zn, 0.18, 0.026, 0.135, 'cream', 0.06); }
     c.g.userData.light = { y: 1.75, x: 0, z: zb + 1.15, color: '#FFD2A0', i: 0.6 };
   }
@@ -151,14 +150,6 @@
     const my = pt + 0.24; add(pillow(0.58, 0.4, 0.15, A, -0.4, my + 0.076, mz + 0.2, [-1.27, 0.08, 0.02], 7, lite), pillow(0.58, 0.4, 0.15, A, 0.4, my + 0.076, mz + 0.2, [-1.27, -0.08, -0.02], 8, lite)); if (!lite) add(pillow(0.44, 0.3, 0.13, A, -0.27, my + 0.082, mz + 0.34, [-1.24, 0.05, 0.03], 9), pillow(0.44, 0.3, 0.13, A, 0.31, my + 0.082, mz + 0.34, [-1.24, -0.1, -0.03], 10), pillow(0.31, 0.31, 0.12, A, 0.02, my + 0.112, mz + 0.36, [-1.05, 0, 0.62], 11));
   }
 
-  /* ============================ sliding wardrobe: two oak shutters with one black glass band ============================ */
-  function wardrobe(c) { const { add, mat, w, d } = c, W = mat.wood, Ht = 2.88, X = w / 2, z1 = d / 2, sd = 0.024, pr = props(), G = blackGlass(), fas = 0.055, base = 0.07, b1 = 1.05, b2 = 1.215, y0 = base + 0.014, y1 = Ht - fas - 0.016;
-    for (const s of [-1, 1]) add(h.rbox(sd, Ht, d, 0.002, W, s * (X - sd / 2), 0, 0, { grain: 'y' })); add(h.box(w - sd * 2, fas, d - 0.004, W, 0, Ht - fas, -0.002), h.box(w - sd * 2, base, d - 0.012, W, 0, 0, -0.006), P(h.box(w - sd * 2, Ht - fas - base, d - 0.085, pr, 0, base, -0.0425), 'joint'));
-    add(P(h.box(w - sd * 2, 0.012, 0.075, pr, 0, Ht - fas - 0.012, z1 - 0.046, { cast: false }), 'ink'), P(h.box(w - sd * 2, 0.008, 0.075, pr, 0, base, z1 - 0.046, { cast: false }), 'ink'));
-    const iw = w - sd * 2, lap = 0.03, dw = iw / 2 + lap / 2, n = Math.max(1, Math.round(dw / 0.45)), g = 0.003, t = 0.018;
-    for (const s of [-1, 1]) { const zc = z1 - 0.012 - t / 2 - (s > 0 ? 0.03 : 0), xc = s * (iw / 2 - dw / 2), e = 0.009, pw = (dw - e - g * (n - 1)) / n, x0 = xc - dw / 2 + (s > 0 ? e : 0); add(P(h.box(dw, y1 - y0, t * 0.55, pr, xc, y0, zc - t * 0.22), 'joint'), P(h.box(e - 0.002, y1 - y0, t + 0.004, pr, xc - s * (dw / 2 - e / 2), y0, zc), 'ink'));
-      for (let i = 0; i < n; i++) { const x = x0 + pw / 2 + i * (pw + g); add(h.box(pw, b1 - 0.002 - y0, t, W, x, y0, zc, { grain: 'y' }), h.box(pw, y1 - b2 - 0.002, t, W, x, b2 + 0.002, zc, { grain: 'y' })); } add(h.box(dw - e, b2 - b1, t, G, x0 + (dw - e) / 2, b1, zc + 0.0005)); } }
-
   /* ============================ Spanish Beige slabs behind the south-west bed ============================ */
   function marblewall(c) { const { add, mat, M, w, d } = c, Ht = 2.895, sd = 0.028, iw = w - sd * 2, z = -d / 2, t = 0.036, g = 0.0035, cuts = [0, 0.297, 0.657, 1], k = (M.marble.userData || {}).tile || 3;
     add(P(h.box(iw, Ht, 0.012, props(), 0, 0, z + 0.006, { cast: false }), 'clay')); for (let i = 0; i < 3; i++) { const a = -iw / 2 + cuts[i] * iw + (i ? g / 2 : 0), b = -iw / 2 + cuts[i + 1] * iw - (i < 2 ? g / 2 : 0), geo = new T.BoxGeometry(b - a, Ht, t); geo.translate((a + b) / 2, Ht / 2, 0); const m = h.mesh(geo, M.marble, 0, 0, z + t / 2, { off: [0.5 - 0.15 / k, 0.02] }), uv = m.geometry.attributes.uv; for (let q = 0; q < uv.count; q++) uv.setX(q, -uv.getX(q)); add(m); /* mirrored: the veins climb to the right, as in the render */ }
@@ -170,6 +161,5 @@
   const names = { fabric: 'Headboard', accent: 'Bed linen' }, uses = ['wood', 'fabric', 'accent'];
   C.register({ id: 'bed-nw', t: 'bed', label: 'Oak canopy bed', group: 'Beds', order: 1, w: 2.9, d: 2.15, h: 2.9, uses, names, defaults: { fabric: '#A8A096', accent: '#CCB8A1' }, foot: [[-1.45, -1.075, 1.45, -0.855], [-0.98, -0.855, 0.98, 1.075]], build: bedNW });
   C.register({ id: 'bed-sw', t: 'bed', label: 'Mustard panel bed', group: 'Beds', order: 2, w: 2.5, d: 2.15, h: 1.15, uses, names, defaults: { fabric: 'mustard', accent: '#CFBBA5' }, foot: [[-1.25, -1.075, 1.25, -0.775], [-0.93, -0.775, 0.93, 1.075]], build: bedSW });
-  for (const [id, o, side] of [['wardrobe-nw', 3, 'north-west'], ['wardrobe-sw', 4, 'south-west']]) C.register({ id, t: 'wardrobe', label: 'Sliding wardrobe, ' + side, group: 'Beds', order: o, fixed: true, w: 1.65, d: 0.45, h: 2.9, uses: ['wood'], build: wardrobe });
   C.register({ id: 'marblewall-sw', t: 'marblewall', label: 'Marble headboard wall', group: 'Beds', order: 5, fixed: true, w: 2.9, d: 0.05, h: 2.9, uses: ['wood'], build: marblewall });
 })();

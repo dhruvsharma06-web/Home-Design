@@ -28,11 +28,12 @@
   const FABRICS = { oat: ['Oat', '#CDBFAF'], stone: ['Stone grey', '#8E8375'], linen: ['Linen', '#D6CABB'], sage: ['Sage', '#8A8F72'], rust: ['Rust', '#B4532B'], mustard: ['Mustard', '#B9812F'], ivory: ['Ivory', '#EAE2D6'], charcoal: ['Charcoal', '#514B45'] };
 
   /* ---------------- which floor uses what ----------------
-     The kitchen picks the floor's oak (doors, sofa, dining). The north-west bedroom gets less light, so it takes a lighter oak. */
+     The kitchen picks the floor's oak (doors, sofa, dining). The bedrooms take the other two, so every floor shows all three oaks and
+     each bedroom looks different from floor to floor (the owner wants to compare them). */
   const DEFAULTS = {
-    f1: { kitchen: 'ecru-grey', oak: 'grey', oakNW: 'silver', oakSW: 'grey' },
-    f2: { kitchen: 'mistry-canterbury', oak: 'canterbury', oakNW: 'canterbury', oakSW: 'canterbury' },
-    f3: { kitchen: 'onyx-silver', oak: 'silver', oakNW: 'canterbury', oakSW: 'silver' },
+    f1: { kitchen: 'ecru-grey', oak: 'grey', oakNW: 'canterbury', oakSW: 'silver' },
+    f2: { kitchen: 'mistry-canterbury', oak: 'canterbury', oakNW: 'silver', oakSW: 'grey' },
+    f3: { kitchen: 'onyx-silver', oak: 'silver', oakNW: 'grey', oakSW: 'canterbury' },
     g: { kitchen: 'onyx-silver', oak: 'silver', oakNW: 'silver', oakSW: 'silver' },
     t: { kitchen: 'onyx-silver', oak: 'silver', oakNW: 'silver', oakSW: 'silver' },
   };

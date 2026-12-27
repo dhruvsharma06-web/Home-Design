@@ -372,3 +372,9 @@ body.panel { --r: 440px; } body.panel .fv-rail { right: 384px; transition: right
 @media (max-width: 480px) { .fv-num, #backLabel { display: none; } .fv-top .back { padding: 0; width: 40px; } #walkBtn, #addBtn, #custBtn { flex: 1; } }
 @media (pointer: coarse) { .sws:not(:has(.tex)) { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); } .sw:not(.tex) { height: 40px; aspect-ratio: auto; } .pills button { min-height: 40px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; } }
+
+/* undo: always readable, brighter once there is something to undo */
+.chip.undo { border-color: rgba(255,255,255,.55); }
+.chip.undo:disabled { opacity: .55; border-color: var(--line); }
+@media (max-width: 1240px) { .chip.undo { width: 44px; padding: 0; } .chip.undo span { display: none; } }
+@media (max-width: 900px) { .fv-controls .chip.undo { order: 2; width: 40px; } }

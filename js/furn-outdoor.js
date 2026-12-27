@@ -1,4 +1,4 @@
-/* B4 — terrace and bathroom pieces: the flush plunge pool, the architect's pergola and the jacuzzi. All fixed designs.
+/* B4 — terrace pieces: the flush plunge pool, the architect's pergola. All fixed designs.
    Canonical: centred, back at -z. Needs finishes.js and catalog.js. */
 (function () {
   const T = window.THREE, C = window.B4Catalog, F = window.B4F; if (!T || !C || !F) return;
@@ -72,27 +72,6 @@
       }
       for (let x = -hw + 0.4; x < hw - 0.25; x += 0.2) add(h.rbox(0.05, 0.2, d - bw * 2, 0.014, M.fins, x, yb + 0.05, 0, { grain: 'z' }));
       g.userData.light = { y: 2.7, color: '#FFD6A0', i: 3 };
-    },
-  });
-
-  C.register({
-    id: 'jacuzzi-1', t: 'jacuzzi', label: 'Jacuzzi with marble apron', group: 'Outdoor', order: 82, w: 1.7, d: 1.0, h: 0.64, fixed: true,
-    build({ h, M, add }) {
-      const outer = h.roundRect(1.66, 0.96, 0.05), inner = h.roundRect(1.46, 0.76, 0.28);
-      add(h.slab(outer, 0.1, M.ceramic));
-      add(h.slab(outer, 0.43, M.ceramic, 0, 0.095, 0, { holes: [inner] }));
-      add(h.slab(h.roundRect(1.7, 1.0, 0.04), 0.06, M.ceramic, 0, 0.52, 0, { holes: [inner], bevel: 0.026 }));   // rounded rim
-      add(h.slab(h.roundRect(0.4, 0.75, 0.18), 0.19, M.ceramic, 0.53, 0.095, 0, { bevel: 0.035 }));             // seat
-      add(h.panel([[-0.76, 0.095], [-0.36, 0.095], [-0.5, 0.26], [-0.66, 0.46], [-0.71, 0.5], [-0.76, 0.5]], 0.62, M.ceramic, 0, 0, 0, { bevel: 0.03 }));   // sloped backrest, solid to the tub wall
-      // Spanish Beige apron on the two sides seen from the room
-      add(h.rbox(1.7, 0.52, 0.02, 0.004, M.marble, 0, 0, 0.49), h.rbox(0.02, 0.52, 0.98, 0.004, M.marble, -0.84, 0, -0.01, { grain: 'z' }));
-      // chrome jets
-      for (const s of [-1, 1]) for (const x of [-0.3, 0, 0.3]) add(h.cyl(0.032, 0.014, M.steel, x, 0.263, s * 0.376, { rot: [Math.PI / 2, 0, 0] }), h.cyl(0.012, 0.022, M.dark, x, 0.259, s * 0.374, { rot: [Math.PI / 2, 0, 0] }));
-      // mixer and hand shower on the back rim
-      for (const x of [-0.5, -0.36]) add(h.cyl(0.022, 0.035, M.steel, x, 0.578, -0.44));
-      add(h.cyl(0.018, 0.04, M.steel, 0.24, 0.578, -0.44), h.tube([[0.24, 0.615, -0.44], [0.36, 0.622, -0.44], [0.44, 0.618, -0.43]], 0.012, M.steel, { seg: 12 }));
-      add(h.cyl(0.035, 0.022, M.steel, 0.455, 0.605, -0.428), h.tube([[0.24, 0.6, -0.44], [0.12, 0.59, -0.42], [0.02, 0.6, -0.445], [-0.12, 0.59, -0.44]], 0.007, M.steel, { seg: 24 }));
-      const s = new T.ShapeGeometry(h.shape(inner), 8); s.rotateX(-Math.PI / 2); add(still(h.mesh(s, water(), 0, 0.45, 0)));
     },
   });
 })();

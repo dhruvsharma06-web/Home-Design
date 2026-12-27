@@ -51,7 +51,7 @@
       <div class="fv-controls">
         <button class="chip primary" id="walkBtn">Walk inside</button>
         <div class="seg time" role="group" aria-label="Lighting"><button data-n="0" class="on" aria-label="Day"><svg class="ic"><use href="#i-sun"/></svg><span>Day</span></button><button data-n="1" aria-label="Evening"><svg class="ic"><use href="#i-moon"/></svg><span>Evening</span></button></div>
-        <button class="chip sq" id="undoBtn" aria-label="Undo" title="Undo (Ctrl + Z)" disabled><svg class="ic"><use href="#i-undo"/></svg></button>
+        <button class="chip undo" id="undoBtn" aria-label="Undo" title="Undo the last change (Ctrl + Z)" disabled><svg class="ic"><use href="#i-undo"/></svg><span>Undo</span></button>
         <button class="chip" id="addBtn" aria-controls="add" aria-expanded="false"><svg class="ic"><use href="#i-plus"/></svg><span>Furniture</span></button>
         <button class="chip" id="custBtn" aria-controls="cust" aria-expanded="false">Customise</button>
         <button class="chip" id="aiBtn" aria-controls="ai" aria-expanded="false" aria-label="AI guide"><svg class="ic"><use href="#i-guide"/></svg><span>AI guide</span></button>
@@ -130,7 +130,7 @@
       window.THREE = THREE;
       window.ADDONS = { RGBELoader: a.RGBELoader, EffectComposer: b.EffectComposer, RenderPass: c.RenderPass, UnrealBloomPass: d.UnrealBloomPass, GTAOPass: e.GTAOPass, OutputPass: f.OutputPass, RoundedBoxGeometry: g.RoundedBoxGeometry, RoomEnvironment: h.RoomEnvironment, GLTFLoader: i.GLTFLoader, BufferGeometryUtils: j };
     } catch (err) { console.error(err); }
-    for (const s of ['js/data.js', 'js/plan2d.js', 'js/finishes.js', 'js/catalog.js', 'js/furn-living.js', 'js/furn-bed.js', 'js/furn-dining.js', 'js/furn-kitchen.js', 'js/furn-outdoor.js', 'js/build.js', 'js/world.js', 'js/landing.js', 'js/app.js']) await new Promise((r) => { const el = document.createElement('script'); el.src = s; el.onload = r; el.onerror = r; document.body.appendChild(el); });
+    for (const s of ['js/data.js', 'js/plan2d.js', 'js/finishes.js', 'js/catalog.js', 'js/furn-living.js', 'js/furn-bed.js', 'js/furn-dining.js', 'js/furn-kitchen.js', 'js/furn-outdoor.js', 'js/furn-bath.js', 'js/furn-wardrobe.js', 'js/build.js', 'js/world.js', 'js/landing.js', 'js/app.js']) await new Promise((r) => { const el = document.createElement('script'); el.src = s; el.onload = r; el.onerror = r; document.body.appendChild(el); });
   </script>
 </body>
 </html>

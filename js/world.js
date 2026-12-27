@@ -284,7 +284,7 @@
       on('wheel', (e) => { e.preventDefault(); if (e.deltaY) zoom(1 + Math.sign(e.deltaY) * (this.mode === 'walk' ? 0.05 : 0.09)); }, { passive: false });
       addEventListener('keydown', (e) => {
         if (World.typing(e.target) || this.paused || this.mode === 'ext') return; const k = (e.key || '').toLowerCase(), sel = this.selected;
-        if (e.ctrlKey || e.metaKey) { if (k === 'z' && !e.shiftKey) { e.preventDefault(); if (this.ghost) this.cancelPlace(); else this.undo(); } return; } if (e.altKey) return;
+        if (e.ctrlKey || e.metaKey) { if (k === 'z' && !e.shiftKey) { e.preventDefault(); if (this.ghost) this.cancelPlace(); else if (this.cb.onUndo) this.cb.onUndo(); else this.undo(); } return; } if (e.altKey) return;
         const arrow = { arrowup: [0, 1], arrowdown: [0, -1], arrowleft: [-1, 0], arrowright: [1, 0] }[k], free = !e.target.closest || !e.target.closest('button, a, input, [role=radiogroup]');
         if (arrow && this.mode === 'doll') { if (sel && free) { e.preventDefault(); this._nudge(...arrow, e.shiftKey ? 0.25 : 0.05); } return; }
         this.keys[e.code] = true;
@@ -306,8 +306,8 @@
       if (!h || this._hits(this._solids(), h.distance - 0.01)) return null; if (h === a) { const g = h.object.userData.item; return g && g.userData.movable ? { item: g } : null; }
       let d = h.object; while (d && !d.userData.door) d = d.parent; return d ? { door: d } : null;
     }
-    toggleDoor(d) { const s = d.userData.door; s.open = !s.open; s.target = s.open ? s.openA : 0; const i = this.col.indexOf(s.seg); if (!s.open && i < 0) this.col.push(s.seg); if (s.open && i >= 0) this.col.splice(i, 1); this._unstick(); }
-    _doors(dt) { const ds = (this.level && this.level.doors) || []; const k = 1 - Math.exp(-dt * 6); for (const d of ds) { const s = d.userData.door; if (Math.abs(s.target - d.rotation.y) > 0.002) this._shade(80); d.rotation.y += (s.target - d.rotation.y) * k; } }
+    toggleDoor(d, alone) { const s = d.userData.door; if (s.pair && !alone) { s.pair.forEach((q) => this.toggleDoor(q, true)); return; } s.open = !s.open; s.target = s.slide ? (s.open ? s.openX : s.shutX) : s.open ? s.openA : 0; if (!s.seg) return; const i = this.col.indexOf(s.seg); if (!s.open && i < 0) this.col.push(s.seg); if (s.open && i >= 0) this.col.splice(i, 1); this._unstick(); }
+    _doors(dt) { const ds = (this.level && this.level.doors) || []; const k = 1 - Math.exp(-dt * 6); for (const d of ds) { const s = d.userData.door; const [o, a] = s.slide ? [d.position, 'x'] : [d.rotation, 'y'], q = s.target - o[a]; if (Math.abs(q) > 0.002) this._shade(80); o[a] += q * k; } }
     _pickLevel() { this.ray.setFromCamera(this.ptr, this.camera); const h = this.ray.intersectObjects(this.extPick || [], false)[0]; return h ? h.object.userData.floorId : null; }
     _pickRoom() { const h = this._hits(this.roomMeshes, 400); return h ? h.object.userData.roomId : null; }
     _floorPoint(y = 0) { this.ray.setFromCamera(this.ptr, this.camera); const p = new T.Vector3(); return this.ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -y), p) ? p : null; }
@@ -329,7 +329,7 @@
     highlight(id) { (this.roomMeshes || []).forEach((r) => { r.material.opacity = r.userData.roomId === id ? 0.2 : 0; }); }
 
     /* ---------------- what the visitor changed: one plain record per level, saved on this device ---------------- */
-    _key(id = this.floor.id) { return 'b4-layout5-' + id; }
+    _key(id = this.floor.id) { return 'b4-layout6-' + id; }
     _store(floor = this.floor) { const L = (this.layouts = this.layouts || {}); if (!L[floor.id]) { let raw = null; try { raw = JSON.parse(localStorage.getItem(this._key(floor.id)) || 'null'); } catch (e) {} L[floor.id] = clean(floor, raw); } return L[floor.id]; }
     _put(floor = this.floor) { try { localStorage.setItem(this._key(floor.id), JSON.stringify(this._store(floor))); } catch (e) { if (!this.noSave) { this.noSave = true; this._hint('This browser is not saving changes. They last until you close the page'); } } this.extDirty.add(floor.id); }
     _past() { const P = (this.past = this.past || {}); return P[this.floor.id] || (P[this.floor.id] = []); }
@@ -351,6 +351,8 @@
       this._put(); if (this.cb.onHistory) this.cb.onHistory(P.length); return true;
     }
     _save(g, key) { return this._change(key && key + g.userData.idx, (st) => this._record(st, g.userData.f)); }
+    /** when the last furniture edit on this level was made (0 = nothing to undo) */
+    lastEdit() { if (!this.floor || this.mode === 'ext') return 0; if (this.pv) return performance.now(); const P = this._past(); return P.length ? P[P.length - 1].t : 0; }
     undo() {
       if (!this.floor || this.mode === 'ext') return false; this._endDrag(false);
       if (this.pv) { const g = this.pv.g; this._endPreview(false); this._rebuild(g, { ...g.userData.f }); this._applyLook(); return true; }                                              // an unfinished colour is the last step
@@ -631,7 +633,7 @@
           if (this.cb.onWhere && (this._wt = (this._wt || 0) + dt) > 0.12) { this._wt = 0; this.cb.onWhere(this.where()); }
         }
         const m = B.mats(); if (m.water.normalMap) { m.water.normalMap.offset.x += dt * 0.02; m.water.normalMap.offset.y += dt * 0.012; }
-        this._follow(dt); if (now < (this.shadeT || 0) || this.drag || (now < (this.freshUntil || 0) && now - (this._sh || 0) > 1000)) { this.renderer.shadowMap.needsUpdate = true; this._sh = now; }
+        this._follow(dt); for (const f of window.B4Catalog.ticks || []) f(dt); if (now < (this.shadeT || 0) || this.drag || (now < (this.freshUntil || 0) && now - (this._sh || 0) > 1000)) { this.renderer.shadowMap.needsUpdate = true; this._sh = now; }
         if (this.composer) this.composer.render(); else this.renderer.render(this.scene, this.camera);
         // keep it smooth: if frames run long, first drop the contact shading, then the glow, then ease the resolution down; come back up when there is headroom
         if (this.quality === 'auto' && !this.tween && now > (this.calmT || 0)) { this.ft.push(raw); if (this.ft.length >= 25) { const avg = this.ft.sort((a, b) => a - b)[12], cap = this._cap(); this.ft = [];   /* the typical frame, so one hiccup changes nothing */ let pr = this.pr;

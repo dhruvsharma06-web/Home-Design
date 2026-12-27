@@ -10,12 +10,11 @@
      Textures are drawn with the grain along U. `grain` names the local axis ('x' | 'y' | 'z') the grain should follow. */
   const hash = (a, b, c) => { const s = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return s - Math.floor(s); };
   function projUV(geo, tile = 1, grain = 'x', off = [0, 0]) {
-    const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position, n = p.count, uv = new Float32Array(n * 2), A = { x: 0, y: 1, z: 2 }, gi = A[grain];
+    const g = geo.index ? geo.toNonIndexed() : geo, P = g.attributes.position.array, n = P.length / 3, uv = new Float32Array(n * 2), gi = grain === 'x' ? 0 : grain === 'y' ? 1 : 2, s = 1 / tile, o0 = off[0], o1 = off[1];
     for (let i = 0; i < n; i += 3) {
-      const v = [0, 1, 2].map((k) => [p.getX(i + k), p.getY(i + k), p.getZ(i + k)]), a = v[1].map((q, k) => q - v[0][k]), b = v[2].map((q, k) => q - v[0][k]);
-      const nn = [Math.abs(a[1] * b[2] - a[2] * b[1]), Math.abs(a[2] * b[0] - a[0] * b[2]), Math.abs(a[0] * b[1] - a[1] * b[0])], ax = nn[0] > nn[1] ? (nn[0] > nn[2] ? 0 : 2) : nn[1] > nn[2] ? 1 : 2;
-      const u = ax === gi ? (gi + 1) % 3 : gi, w = [0, 1, 2].find((k) => k !== ax && k !== u);
-      for (let k = 0; k < 3; k++) { uv[(i + k) * 2] = v[k][u] / tile + off[0]; uv[(i + k) * 2 + 1] = v[k][w] / tile + off[1]; }
+      const a = i * 3, ax = P[a + 3] - P[a], ay = P[a + 4] - P[a + 1], az = P[a + 5] - P[a + 2], bx = P[a + 6] - P[a], by = P[a + 7] - P[a + 1], bz = P[a + 8] - P[a + 2];
+      const nx = Math.abs(ay * bz - az * by), ny = Math.abs(az * bx - ax * bz), nz = Math.abs(ax * by - ay * bx), d = nx > ny ? (nx > nz ? 0 : 2) : ny > nz ? 1 : 2, u = d === gi ? (gi + 1) % 3 : gi, w = 3 - d - u;
+      for (let k = 0; k < 3; k++) { const q = a + k * 3, t = (i + k) * 2; uv[t] = P[q + u] * s + o0; uv[t + 1] = P[q + w] * s + o1; }
     }
     g.setAttribute('uv', new T.BufferAttribute(uv, 2)); return g;
   }

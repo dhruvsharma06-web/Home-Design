@@ -17,25 +17,26 @@
 const H = 2.9; // clear height
 
 const N = {
-  bath: 'Kota Brown stone: leather-finish on the floor, polished on the walls. Kohler wall-hung WC and basin, a frameless glass shower screen and a backlit mirror.',
+  bath: 'Kota Brown stone: leather finish on the floor, polished on the walls. Kohler wall-hung WC with a chrome Lynk plate, a vessel basin with a tall Aleo mixer on an oak vanity, and a lit mirror.',
   lift: 'Kapoor Elevators passenger lift for 3 persons (204 kg), stilt to third floor, four stops opening on the same side. Stainless-steel hairline cabin, 750 × 700 mm inside, with an SS collapsible door, LED ceiling and cabin fan.',
   stair: 'Dog-leg staircase in light beige stone, matte finish, with a glass balustrade. It runs beside the lift from the stilt up to the terrace.',
   lobby: 'The landing between lift, stair and the west-facing residence door. Spanish Beige marble, walls in Asian Paints Morning Glory, nothing else.',
   bed2: 'South-west bedroom at the back of the house. A low bed with a mustard headboard and ledge stands against the west wall, under a marble slab wall with a cove light. A study desk sits by the south glazing and the TV wall is on the east. Its bath is behind a translucent glass partition, with the only wardrobe right beside it.',
   balcony: 'Open balcony 1.50 m wide in Kota Green, raw finish, with a frameless TOSTEM glass railing and two chairs.',
   kitchen: 'Godrej modular kitchen with a Spanish Beige worktop and splashback. Hob, chimney and sink run along the east wall. All units are soft-close with a 100 mm skirting.',
+  shower: ' A walk-in shower with a rain head fills the end of the room behind a clear glass screen.',
   powder: 'Guest toilet, 2.20 × 1.00 m. As the drawing notes, its door is hidden within the cupboard shutters, so the dining side reads as one clean wall.',
-  wiw: 'Walk-in wardrobe beside the translucent glass of the Bedroom 2 bath, with a sliding wardrobe crossed by a black band. It is the only wardrobe for this bedroom.',
+  wiw: 'The architect’s walk-in wardrobe between Bedroom 2 and its bath: open oak modules on both sides, one for hanging and one with shelves and drawers, and a translucent sliding panel to the bath.',
 };
 
 /* ---------------- shared west core (floors 1–3) ---------------- */
 const CORE = {
   rooms: [
-    { id: 'bath1', name: 'Bath · Bedroom 1', size: '1.23 × 1.70 m', r: [0, 3.75, 1.38, 5.6], kind: 'wet', notes: N.bath },
+    { id: 'bath1', name: 'Bath · Bedroom 1', size: '1.23 × 1.70 m', r: [0, 3.75, 1.38, 5.6], kind: 'wet', notes: N.bath + N.shower, cam: { from: [1.12, 3.98, 1.62], to: [0.45, 5.3, 0.8] } },
     { id: 'lift', name: 'Lift', size: '1.10 × 1.20 m shaft', r: [0, 5.6, 1.53, 7.1], kind: 'core', notes: N.lift },
     { id: 'stair', name: 'Staircase', size: 'Light beige stone', r: [1.53, 3.75, 3.42, 7.1], kind: 'stair', notes: N.stair },
     { id: 'lobby', name: 'Lobby', size: '1.00 m landing', r: [0, 7.1, 3.42, 8.15], kind: 'core', notes: N.lobby },
-    { id: 'powder', name: 'Guest Toilet', size: '2.20 × 1.00 m', r: [0, 8.15, 2.5, 9.3], kind: 'wet', notes: N.powder },
+    { id: 'powder', name: 'Guest Toilet', size: '2.20 × 1.00 m', r: [0, 8.15, 2.5, 9.3], kind: 'wet', notes: N.powder, cam: { from: [2.32, 9.02, 1.62], to: [0.5, 8.62, 0.75] } },
     { id: 'bed2', name: 'Bedroom 2', size: '3.20 × 3.90 m', r: [0, 11.4, 3.42, 15.5], kind: '', notes: N.bed2, cam: { from: [3.1, 12.3, 1.6], to: [0.5, 14.0, 0.8] } },
   ],
   walls: [
@@ -45,13 +46,13 @@ const CORE = {
     [0, 5.4, 0, 7.15], [0, 7.15, 0, 8.0, 'win', { s: 1.5, h: 2.1 }], [0, 8.0, 0, 8.35], [0, 8.35, 0, 9.15, 'win', { s: 1.5, h: 2.1 }],
     [0, 9.15, 0, 9.7], [0, 9.7, 0, 10.6, 'win', { s: 1.5, h: 2.1 }], [0, 10.6, 0, 11.5], [0, 11.5, 0, 12.1, 'win', { s: 1.5, h: 2.1 }], [0, 12.1, 0, 15.5],
     // bath 1
-    [0, 3.75, 0.55, 3.75], [0.55, 3.75, 1.3, 3.75, 'd'], [1.3, 3.75, 3.42, 3.75], [1.38, 3.75, 1.38, 5.6],
+    [0, 3.75, 0.55, 3.75], [0.55, 3.75, 1.3, 3.75, 'd', { side: -1, hinge: 'b', open: 90 }], [1.3, 3.75, 3.42, 3.75], [1.38, 3.75, 1.38, 5.6],
     // lift shaft
-    [0, 5.6, 1.53, 5.6], [1.53, 5.6, 1.53, 7.1], [0, 7.1, 0.3, 7.1], [0.3, 7.1, 1.15, 7.1, 'd'], [1.15, 7.1, 1.53, 7.1],
+    [0, 5.6, 1.53, 5.6], [1.53, 5.6, 1.53, 7.1], [0, 7.1, 0.3, 7.1], [0.3, 7.1, 1.15, 7.1, 'd', { frame: true }], [1.15, 7.1, 1.53, 7.1],
     // stair + residence door (west-facing)
-    [3.42, 3.75, 3.42, 7.2], [3.42, 7.2, 3.42, 8.1, 'd'], [3.42, 8.1, 3.42, 8.15],
+    [3.42, 3.75, 3.42, 7.2], [3.42, 7.2, 3.42, 8.1, 'd', { side: -1 }], [3.42, 8.1, 3.42, 8.15],
     // guest toilet (door hidden in cupboard shutters)
-    [0, 8.15, 3.42, 8.15], [2.5, 8.15, 2.5, 8.3], [2.5, 8.3, 2.5, 9.1, 'd'], [2.5, 9.1, 2.5, 9.3],
+    [0, 8.15, 3.42, 8.15], [2.5, 8.15, 2.5, 8.3], [2.5, 8.3, 2.5, 9.1, 'd', { side: -1, hinge: 'b', open: 90 }], [2.5, 9.1, 2.5, 9.3],
     [0, 9.3, 2.85, 9.3], [2.85, 9.3, 2.85, 10.35],
     // south
     [0, 15.5, 3.42, 15.5, 'g'], [3.42, 15.5, 6.75, 15.5, 'r'],
@@ -59,18 +60,18 @@ const CORE = {
     [3.42, 13.85, 3.5, 13.85], [3.5, 13.85, 4.4, 13.85, 'd'], [4.4, 13.85, 6.75, 13.85, 'g'],
   ],
   furn: [
-    { t: 'wc', x: 0.08, y: 4.85, w: 0.4, d: 0.55, face: 'w' }, { t: 'basin', x: 0.08, y: 3.9, w: 0.45, d: 0.5, face: 'w' }, { t: 'shower', x: 0.62, y: 4.72, w: 0.72, d: 0.84 },
+    // bath of Bedroom 1: vanity, WC, then a full-width walk-in shower at the south end
+    { t: 'basin', design: 'basin-1', slot: 'oakNW', x: 0.1, y: 3.825, w: 0.42, d: 0.48, face: 'w' }, { t: 'wc', design: 'wc-1', x: 0.1, y: 4.36, w: 0.55, d: 0.4, face: 'w' }, { t: 'shower', design: 'shower-1', x: 0.1, y: 4.815, w: 1.22, d: 0.73, face: 's', flip: true },
     { t: 'liftcar', x: 0.22, y: 5.82, w: 1.05, d: 1.1 },
-    { t: 'wc', x: 0.08, y: 8.5, w: 0.4, d: 0.55, face: 'w' }, { t: 'basin', x: 1.75, y: 8.2, w: 0.55, d: 0.42, face: 'n' },
-    { t: 'wc', x: 0.08, y: 9.45, w: 0.4, d: 0.55, face: 'w' }, { t: 'basin', x: 1.15, y: 9.35, w: 0.55, d: 0.42, face: 'n' },
-    { t: 'washer', x: 2.2, y: 9.36, w: 0.6, d: 0.6, face: 'n' },
-    { t: 'marblewall', design: 'marblewall-sw', x: 0.1, y: 12.15, w: 0.05, d: 2.9, face: 'w' },
-    { t: 'bed', design: 'bed-sw', slot: 'oakSW', x: 0.15, y: 12.35, w: 2.15, d: 2.5, face: 'w' },
-    { t: 'tv', design: 'tv-wall', x: 3.06, y: 12.55, w: 0.3, d: 2.1, face: 'e' },
-    { t: 'desk', x: 2.3, y: 14.93, w: 1.05, d: 0.5, face: 's' }, { t: 'chair', x: 2.42, y: 14.42, w: 0.48, d: 0.5, face: 'n' },
-    { t: 'rug', x: 0.9, y: 12.45, w: 1.75, d: 2.3 },
-    { t: 'curtain', x: 0.12, y: 15.34, w: 3.2, d: 0.1, face: 's' },
-    { t: 'fridge', x: 2.87, y: 9.45, w: 0.55, d: 0.75, face: 'w' },
+    // guest toilet
+    { t: 'wc', design: 'wc-1', x: 0.1, y: 8.53, w: 0.55, d: 0.4, face: 'w' }, { t: 'basin', design: 'basin-1', x: 1.28, y: 8.21, w: 0.65, d: 0.42, face: 'n' }, { t: 'towel', design: 'towel-1', x: 1.0, y: 9.112, w: 0.55, d: 0.1, face: 's' },
+    { t: 'marblewall', design: 'marblewall-sw', x: 0.1, y: 12.25, w: 0.05, d: 2.9, face: 'w' },
+    { t: 'bed', design: 'bed-sw', slot: 'oakSW', x: 0.15, y: 12.5, w: 2.15, d: 2.5, face: 'w' },
+    { t: 'tv', design: 'tv-wall', slot: 'oakSW', x: 3.06, y: 12.65, w: 0.3, d: 2.1, face: 'e' },
+    { t: 'desk', slot: 'oakSW', x: 2.3, y: 14.93, w: 1.05, d: 0.5, face: 's' }, { t: 'chair', slot: 'oakSW', x: 2.42, y: 14.42, w: 0.48, d: 0.5, face: 'n' },
+    { t: 'rug', x: 0.9, y: 12.6, w: 1.75, d: 2.3 },
+    { t: 'curtain', x: 0.12, y: 15.31, w: 3.2, d: 0.1, face: 's' },
+    { t: 'fridge', x: 2.915, y: 9.45, w: 0.55, d: 0.75, face: 'w' },
     // balcony
     { t: 'lounge', x: 4.75, y: 14.1, w: 0.72, d: 0.72, face: 's' }, { t: 'lounge', x: 5.92, y: 14.1, w: 0.72, d: 0.72, face: 's' }, { t: 'sidetable', x: 5.5, y: 14.25, w: 0.4, d: 0.4 },
     // façade: 5 full-height fins at the north-west corner; one 75%-height fin panel per floor on the east face, up to the window
@@ -81,38 +82,48 @@ const CORE = {
 };
 
 
-/* Bath 2 zone: first floor keeps bath + walk-in wardrobe; second and third merge them into one large bathroom with a jacuzzi */
+/* Bedroom 2 bath. First floor as the architect drew it: bathtub on the glass partition, walk-in wardrobe between bedroom and bath.
+   Second and third floor: the two spaces joined into one large bathroom, with a jacuzzi on the second and a shower system on the third. */
+const NORTH_WALL = (vanity) => [                                                              // WC, towels, vanity and washing machine along the north wall
+  { t: 'wc', design: 'wc-1', x: 0.1, y: 9.48, w: 0.55, d: 0.4, face: 'w' }, vanity,
+  { t: 'washer', design: 'washer-1', slot: 'oakSW', x: 2.19, y: 9.36, w: 0.6, d: 0.45, face: 'n' },
+];
 const BATH_F1 = {
   rooms: [
-    { id: 'bath2', name: 'Bath · Bedroom 2', size: '1.50 × 1.90 m', poly: [[0, 9.3], [2.85, 9.3], [2.85, 10.35], [1.6, 10.35], [1.6, 11.4], [0, 11.4]], kind: 'wet', label: [1.2, 9.85], notes: N.bath + ' A walk-in shower sits behind the translucent glass partition, and the washing machine has its own niche.', cam: { from: [1.25, 11.1, 1.5], to: [0.4, 9.7, 0.8] } },
-    { id: 'wiw', name: 'Walk-in Wardrobe', size: '1.55 × 1.90 m', r: [1.6, 10.35, 3.42, 11.4], kind: '', notes: N.wiw, cam: { from: [1.72, 11.22, 1.65], to: [2.9, 10.6, 0.9] } },
+    { id: 'bath2', name: 'Bath · Bedroom 2', size: '1.50 × 1.90 m', poly: [[0, 9.3], [2.85, 9.3], [2.85, 10.5], [1.6, 10.5], [1.6, 11.4], [0, 11.4]], kind: 'wet', label: [1.2, 9.85], notes: N.bath + ' The bathtub lies along the translucent glass partition to the bedroom, as the architect drew it, with an oak tray and a hand shower. The washing machine has its own niche.', cam: { from: [1.5, 9.97, 1.78], to: [0.72, 11.0, 0.35] } },
+    { id: 'wiw', name: 'Walk-in Wardrobe', size: '1.55 × 0.90 m', poly: [[1.6, 10.5], [2.85, 10.5], [2.85, 10.35], [3.42, 10.35], [3.42, 11.4], [1.6, 11.4]], label: [2.5, 10.95], kind: '', notes: N.wiw, cam: { from: [2.51, 12.35, 1.62], to: [2.51, 10.6, 1.1] } },
   ],
   walls: [
-    [1.6, 10.35, 3.42, 10.35], [1.6, 10.35, 1.6, 10.6], [1.6, 10.6, 1.6, 11.3, 'd'], [1.6, 11.3, 1.6, 11.4],
-    [0, 11.4, 0.85, 11.4, 'gpf'], [0.85, 11.4, 1.6, 11.4, 'd'], [1.6, 11.4, 2.3, 11.4], [2.3, 11.4, 3.2, 11.4, 'd'], [3.2, 11.4, 3.42, 11.4],
-    [3.42, 10.35, 3.42, 11.5], [3.42, 11.5, 3.42, 12.4, 'd'], [3.42, 12.4, 3.42, 15.5],
+    [2.85, 10.35, 3.42, 10.35], [2.85, 10.35, 2.85, 10.5], [1.6, 10.5, 2.12, 10.5], [2.12, 10.5, 2.82, 10.5, 'd', { pocket: 1 }], [2.82, 10.5, 2.85, 10.5], [1.6, 10.5, 1.6, 11.4],
+    [0, 11.4, 1.6, 11.4, 'gpf'], [1.6, 11.4, 2.1, 11.4], [2.1, 11.4, 2.94, 11.4, 'd', { frame: true }], [2.94, 11.4, 3.42, 11.4],
+    [3.42, 10.35, 3.42, 11.5], [3.42, 11.5, 3.42, 12.4, 'd', { side: -1 }], [3.42, 12.4, 3.42, 15.5],
   ],
   furn: [
-    { t: 'shower', x: 0.06, y: 10.45, w: 0.9, d: 0.9 },
-    { t: 'wardrobe', design: 'wardrobe-sw', slot: 'oakSW', x: 1.68, y: 10.42, w: 1.68, d: 0.45, face: 'n' },
+    ...NORTH_WALL({ t: 'basin', design: 'basin-1', slot: 'oakSW', x: 1.12, y: 9.36, w: 0.95, d: 0.42, face: 'n' }),
+    { t: 'tub', design: 'bathtub-1', slot: 'oakSW', x: 0.1, y: 10.6, w: 1.42, d: 0.75, face: 's' },
+    { t: 'wardrobe', design: 'walkin-hang', slot: 'oakSW', x: 1.66, y: 10.64, w: 0.42, d: 0.7, face: 'w' },
+    { t: 'wardrobe', design: 'walkin-shelves', slot: 'oakSW', x: 2.94, y: 10.42, w: 0.42, d: 0.91, face: 'e' },
     { t: 'loft', x: 0.0, y: 9.3, w: 1.6, d: 2.1 },
   ],
 };
-const BATH_BIG = {
+const BATH_BIG = (spa) => ({
   rooms: [
-    { id: 'bath2', name: 'Bathroom · Jacuzzi', size: '3.40 × 2.10 m', poly: [[0, 9.3], [2.85, 9.3], [2.85, 10.35], [3.42, 10.35], [3.42, 11.4], [0, 11.4]], kind: 'wet', label: [1.7, 9.9], notes: 'One large bathroom made by joining the Bedroom 2 bath and the old walk-in wardrobe. A 1.7 × 1.0 m jacuzzi with a hand shower sits against the translucent glass, with the WC, basin and the washing machine niche.', cam: { from: [2.9, 11.05, 1.5], to: [0.7, 10.3, 0.6] } },
+    { id: 'bath2', name: spa ? 'Bathroom · Shower System' : 'Bathroom · Jacuzzi', size: '3.40 × 2.10 m', poly: [[0, 9.3], [2.85, 9.3], [2.85, 10.35], [3.42, 10.35], [3.42, 11.4], [0, 11.4]], kind: 'wet', label: [1.7, 9.9],
+      notes: 'One large bathroom made by joining the Bedroom 2 bath and the walk-in wardrobe. ' + (spa ? 'A 1.8 m walk-in shower system in Spanish Beige marble: ceiling rain panel, cascade spout, six body jets, hand shower, marble bench and a lit niche behind clear glass.' : 'A 1.7 × 1.0 m jacuzzi with moulded seats, chrome jets and a waterfall spout sits beside the translucent glass.') + ' ' + N.bath, cam: { from: [2.92, 10.66, 1.66], to: [0.75, 10.45, spa ? 0.95 : 0.5] } },
   ],
   walls: [
     [2.85, 10.35, 3.42, 10.35],
-    [0, 11.4, 0.85, 11.4, 'gpf'], [0.85, 11.4, 2.3, 11.4], [2.3, 11.4, 3.2, 11.4, 'd'], [3.2, 11.4, 3.42, 11.4],
-    [3.42, 10.35, 3.42, 11.5], [3.42, 11.5, 3.42, 12.4, 'd'], [3.42, 12.4, 3.42, 15.5],
+    ...(spa ? [[0, 11.4, 2.3, 11.4]] : [[0, 11.4, 0.6, 11.4, 'gpf'], [0.6, 11.4, 2.3, 11.4]]), [2.3, 11.4, 3.2, 11.4, 'd', { side: -1, hinge: 'b', open: 90 }], [3.2, 11.4, 3.42, 11.4],
+    [3.42, 10.35, 3.42, 11.5], [3.42, 11.5, 3.42, 12.4, 'd', { side: -1 }], [3.42, 12.4, 3.42, 15.5],
   ],
   furn: [
-    { t: 'jacuzzi', design: 'jacuzzi-1', x: 0.1, y: 10.32, w: 1.7, d: 1.0, face: 's' },
+    ...NORTH_WALL({ t: 'basin', design: 'basin-1', slot: 'oakSW', x: 0.95, y: 9.36, w: 1.15, d: 0.42, face: 'n' }),
+    spa ? { t: 'shower', design: 'shower-system', slot: 'oakSW', x: 0.1, y: 10.3, w: 1.8, d: 1.04, face: 's', flip: true } : { t: 'jacuzzi', design: 'jacuzzi-2', slot: 'oakSW', x: 0.1, y: 10.34, w: 1.7, d: 1.0, face: 's' },
+    { t: 'towel', design: 'towel-1', x: 2.67, y: 9.83, w: 0.1, d: 0.5, face: 'e' },
     { t: 'wardrobe', design: 'wardrobe-sw', slot: 'oakSW', x: 0.62, y: 11.47, w: 1.65, d: 0.45, face: 'n' },
-    { t: 'loft', x: 0.0, y: 9.3, w: 2.85, d: 1.0 },
+    { t: 'loft', x: 0.0, y: 9.3, w: 2.85, d: 0.95 },
   ],
-};
+});
 
 /* ks = where the kitchen run starts: the window stays on the façade, but inside the run's splashback and wall units cover it */
 const EAST = (dbl, fr, ks = 10.4) => [
@@ -188,7 +199,7 @@ window.FLOORS = [
       { t: 'gate2', x: 6.91, y: -0.03, w: 2.74, d: 0.06 },
       { t: 'fountain2', x: 8.7, y: 3.45, w: 0.85, d: 2.0 },
       { t: 'liftcar', x: 1.77, y: 7.82, w: 1.05, d: 1.1 },
-      { t: 'wc', x: 2.47, y: 6.85, w: 0.4, d: 0.55, face: 'e' }, { t: 'basin', x: 1.6, y: 5.9, w: 0.45, d: 0.5, face: 'w' },
+      { t: 'wc', design: 'wc-1', x: 2.32, y: 6.85, w: 0.55, d: 0.4, face: 'e' }, { t: 'basin', design: 'basin-1', x: 1.6, y: 5.86, w: 0.42, d: 0.6, face: 'w' }, { t: 'towel', design: 'towel-1', x: 2.25, y: 5.84, w: 0.55, d: 0.1, face: 'n' },
       { t: 'floatsteps', x: 5.15, y: 9.25, w: 1.5, d: 0.8 },
       { t: 'pitbench', x: 1.75, y: 11.6, w: 0.6, d: 2.25, face: 'w', base: -0.45 },
       { t: 'pitbench', x: 2.35, y: 13.25, w: 1.9, d: 0.6, face: 's', base: -0.45 },
@@ -216,18 +227,18 @@ window.FLOORS = [
     ],
     walls: [
       [0, 0, 2.15, 0, 'g'], [2.15, 0, 2.4, 0], [2.4, 0, 6.75, 0, 'g'], ...EAST(false, false, 10.3),
-      [3.42, 0, 3.42, 2.35], [3.42, 2.35, 3.42, 3.25, 'd'], [3.42, 3.25, 3.42, 3.75],
+      [3.42, 0, 3.42, 2.35], [3.42, 2.35, 3.42, 3.25, 'd', { side: -1 }], [3.42, 3.25, 3.42, 3.75],
       [5.3, 1.75, 6.75, 1.75, 'gp'],
       [2.85, 9.3, 3.42, 9.3],
       ...CORE.walls, ...BATH_F1.walls,
     ],
     furn: [
-      { t: 'bed', design: 'bed-nw', slot: 'oakNW', x: 0.1, y: 0.12, w: 2.15, d: 2.9, face: 'w' },
-      { t: 'wardrobe', design: 'wardrobe-nw', slot: 'oakNW', x: 1.4, y: 3.25, w: 1.65, d: 0.45, face: 's' },
-      { t: 'tv', design: 'tv-wall', x: 3.06, y: 0.2, w: 0.3, d: 2.1, face: 'e' },
-      { t: 'curtain', x: 0.12, y: 0.07, w: 3.2, d: 0.1, face: 'n' },
+      { t: 'bed', design: 'bed-nw', slot: 'oakNW', x: 0.1, y: 0.27, w: 2.15, d: 2.9, face: 'w' },
+      { t: 'wardrobe', design: 'wardrobe-nw', slot: 'oakNW', x: 1.4, y: 3.25, w: 1.94, d: 0.45, face: 's' },
+      { t: 'tv', design: 'tv-wall', slot: 'oakNW', x: 3.06, y: 0.31, w: 0.3, d: 1.96, face: 'e' },
+      { t: 'curtain', x: 0.12, y: 0.135, w: 3.2, d: 0.1, face: 'n' },
       { t: 'mandir', x: 6.2, y: 0.2, w: 0.5, d: 1.3, face: 'e' }, { t: 'aasan', x: 5.5, y: 0.55, w: 0.6, d: 0.6 },
-      { t: 'curtain', x: 3.55, y: 0.07, w: 1.7, d: 0.1, face: 'n' },
+      { t: 'curtain', x: 3.55, y: 0.135, w: 1.7, d: 0.1, face: 'n' },
       ...LIVING_F1,
       { t: 'dining', design: 'dining-1', x: 4.85, y: 6.45, w: 1.75, d: 1.9, face: 'e' },
       // Godrej kitchen, first floor: L with tall units + return
@@ -264,12 +275,12 @@ window.FLOORS = [
     roof: [0, 3.75, 3.5, 8.25],
     walls: [
       [0, 0, 6.75, 0, 'r'], [6.75, 0, 6.75, 15.5, 'r'], [0, 15.5, 6.75, 15.5, 'r'], [0, 0, 0, 3.75, 'r'], [0, 8.25, 0, 15.5, 'r'],
-      [0, 3.75, 0, 8.25], [0, 3.75, 3.5, 3.75], [3.5, 3.75, 3.5, 7.2], [3.5, 7.2, 3.5, 8.1, 'd'], [3.5, 8.1, 3.5, 8.25], [0, 8.25, 3.5, 8.25],
+      [0, 3.75, 0, 8.25], [0, 3.75, 3.5, 3.75], [3.5, 3.75, 3.5, 7.2], [3.5, 7.2, 3.5, 8.1, 'd', { side: -1 }], [3.5, 8.1, 3.5, 8.25], [0, 8.25, 3.5, 8.25],
       [1.38, 3.75, 1.38, 4.7], [1.38, 4.7, 1.38, 5.45, 'd'], [1.38, 5.45, 1.38, 5.6], [0, 5.6, 1.53, 5.6], [1.53, 5.6, 1.53, 7.1], [0, 7.1, 1.53, 7.1],
     ],
     furn: [
       { t: 'skylight', x: 0.4, y: 1.0, w: 1.55, d: 1.5 },
-      { t: 'wc', x: 0.08, y: 4.9, w: 0.4, d: 0.55, face: 'w' }, { t: 'basin', x: 0.08, y: 3.9, w: 0.45, d: 0.5, face: 'w' },
+      { t: 'wc', design: 'wc-1', x: 0.1, y: 4.95, w: 0.55, d: 0.4, face: 'w' }, { t: 'basin', design: 'basin-1', x: 0.1, y: 3.88, w: 0.42, d: 0.6, face: 'w' },
       { t: 'oshower', x: 3.56, y: 4.1, w: 0.2, d: 0.9, face: 'w' },
       { t: 'poolflush', design: 'pool-flush', x: 0.1, y: 9.2, w: 3.35, d: 3.35, depth: 0.9 },
       { t: 'pergola3', design: 'pergola', x: 0.12, y: 12.65, w: 6.51, d: 2.73 },
@@ -280,6 +291,7 @@ window.FLOORS = [
 ];
 
 function upper({ id, level, short, title, drawing, cut }) {
+  const bath2 = BATH_BIG(cut);
   const master = cut
     ? { id: 'master', name: 'Bedroom 1 · Gallery', size: '3.20 × 3.60 m', r: [0, 0, 3.55, 3.75], kind: '', notes: 'On the third floor, Bedroom 1 looks through a glass railing into the double-height volume and its white marble wall, like a mezzanine gallery. The terrace skylight above brings daylight straight down into the room. A low bed with a full-height oak panel and shelf niches is on the west wall, with a sliding wardrobe on the south wall and a TV on a slim wall facing the bed.', cam: { from: [3.35, 2.75, 1.65], to: [0.6, 1.2, 0.9] } }
     : { id: 'master', name: 'Bedroom 1', size: '3.20 × 3.60 m', r: [0, 0, 3.55, 3.75], kind: '', notes: 'The north-west bedroom, open on its east side to the double-height retreat. A low cantilevered bed stands against a full-height oak panel that turns into a canopy over it, with open shelf niches and pendant lamps on both sides. It faces a TV on a slim wall, and the sliding wardrobe on the south wall is in the same oak.', cam: { from: [2.95, 2.95, 1.55], to: [0.6, 1.15, 0.95] } };
@@ -289,31 +301,31 @@ function upper({ id, level, short, title, drawing, cut }) {
     { id: 'living', name: 'Living', size: '3.10 × 7.68 m', label: [5.1, 5.0], poly: [[3.55, 2.25], [6.75, 2.25], [6.75, 8.25], [3.42, 8.25], [3.42, 3.75], [3.55, 3.75]], kind: '', notes: 'Spanish Beige marble and walls in Asian Paints Morning Glory. ' + (cut ? 'A slim two-part sofa with a side ledge' : 'An L-shaped sofa with a chaise') + ' sits with its back to the east window, facing the TV wall on the west, with a low platform chair to the north. The hills fill both east windows.', cam: { from: [3.75, 7.5, 1.65], to: [5.9, 4.4, 0.6] } },
     { id: 'kitchen', name: 'Kitchen + Dining', size: '3.10 × 5.62 m', label: [4.6, 11.4], r: [3.42, 8.25, 6.75, 13.85], kind: '', notes: N.kitchen + (cut ? ' This floor has Onyx Grey glass with Silver Oak: a straight 3.0 m run and a free-standing 820 × 700 mm island.' : ' This floor has Mistry Grey glass with Canterbury Oak: the main run on the east wall, a tall glass-fronted crockery unit on the west wall and an 820 × 700 mm island.') + ' The six-seat dining table sits against the east window at the living end, and the balcony door is at the west end of the back wall, with windows across the rest.', cam: { from: [3.9, 11.0, 1.6], to: [6.3, 12.1, 0.9] } },
     { id: 'balcony', name: 'Balcony', size: '2.95 × 1.50 m', r: [3.42, 13.85, 6.75, 15.5], kind: 'bal', notes: N.balcony },
-    ...CORE.rooms, ...BATH_BIG.rooms,
+    ...CORE.rooms, ...bath2.rooms,
   ];
   if (!cut) rooms.splice(1, 0, retreat);
   if (cut) rooms.splice(1, 0, { id: 'void', name: 'Double-height Void', size: '3.25 × 2.25 m', r: [3.55, 0, 6.75, 2.25], kind: 'void', notes: 'The X on the drawing: the upper half of the second-floor retreat. You look down into it from the gallery railing, and the white marble wall continues up through it.', cam: { from: [3.25, 0.5, 1.6], to: [5.6, 1.6, -0.8] } });
 
   const walls = [
     [0, 0, 2.15, 0, 'g'], [2.15, 0, 2.4, 0], [2.4, 0, 3.55, 0, 'g'], [3.55, 0, 6.75, 0, 'g', cut ? { frameless: true } : { hh: 5.8, frameless: true }], ...EAST(!cut, true),
-    [3.55, 2.25, 6.75, 2.25, 'w', cut ? undefined : { hh: 5.8 }], [3.55, 2.25, 3.55, 2.7], [3.55, 3.72, 3.55, 2.7, 'd'], [3.42, 3.75, 3.55, 3.75],
+    [3.55, 2.25, 6.75, 2.25, 'w', cut ? undefined : { hh: 5.8 }], [3.55, 2.25, 3.55, 2.7], [3.55, 3.72, 3.55, 2.7, 'd', { side: -1, hinge: 'b', open: 90 }], [3.42, 3.75, 3.55, 3.75],
     [2.85, 9.3, 3.42, 9.3],
     [3.25, 0.65, 3.25, 2.05],                                   // TV wall facing the bed in Bedroom 1
-    ...CORE.walls, ...BATH_BIG.walls,
+    ...CORE.walls, ...bath2.walls,
   ];
   if (cut) walls.push([3.55, 0.1, 3.55, 2.25, 'r']);
 
   const furn = [
-    { t: 'bed', design: 'bed-nw', slot: 'oakNW', x: 0.1, y: 0.12, w: 2.15, d: 2.9, face: 'w' },
+    { t: 'bed', design: 'bed-nw', slot: 'oakNW', x: 0.1, y: 0.27, w: 2.15, d: 2.9, face: 'w' },
     { t: 'wardrobe', design: 'wardrobe-nw', slot: 'oakNW', x: 1.4, y: 3.25, w: 1.65, d: 0.45, face: 's' },
-    { t: 'curtain', x: 0.12, y: 0.07, w: 3.2, d: 0.1, face: 'n' },
-    { t: 'tv', design: 'tv-wall', x: 2.89, y: 0.65, w: 0.3, d: 1.4, face: 'e' },
+    { t: 'curtain', x: 0.12, y: 0.135, w: 3.2, d: 0.1, face: 'n' },
+    { t: 'tv', design: 'tv-wall', slot: 'oakNW', x: 2.89, y: 0.65, w: 0.3, d: 1.4, face: 'e' },
     ...(cut ? LIVING_F3 : LIVING_F2),
     { t: 'dining', design: cut ? 'dining-4' : 'dining-3', x: 4.85, y: 8.35, w: 1.75, d: 1.9, face: 'e' },
     { t: 'counter', design: 'kitchen-run', x: 6.01, y: 10.4, w: 0.62, d: 3.0, face: 'e' },
     { t: 'island', design: 'kitchen-island', x: 4.52, y: 12.3, w: 0.7, d: 0.82 },
-    ...(cut ? [] : [{ t: 'tall', design: 'kitchen-tall', x: 3.48, y: 12.55, w: 0.32, d: 1.05, face: 'w', tone: 'kitchen', glass: true }]),
-    ...CORE.furn, ...BATH_BIG.furn,
+    ...(cut ? [] : [{ t: 'tall', design: 'kitchen-tall', x: 3.48, y: 12.42, w: 0.32, d: 1.05, face: 'w', tone: 'kitchen', glass: true }]),
+    ...CORE.furn, ...bath2.furn,
   ];
   if (!cut) furn.push(
     { t: 'onyx', x: 3.6, y: 1.98, w: 3.1, d: 0.22, face: 's', h: 5.75 },
@@ -330,7 +342,7 @@ function upper({ id, level, short, title, drawing, cut }) {
     voidR: cut ? [3.55, 0, 6.75, 2.25] : null,           // floor hole
     skylight: cut ? [0.4, 1.0, 1.95, 2.5] : null,
     summary: cut
-      ? 'Two bedrooms with living, dining and kitchen along the east side. At the north-east the floor is cut away (the X on the drawing) and Bedroom 1 becomes a gallery overlooking the double-height retreat below. A skylight from the terrace lights it from above, and Bath 2 is one large bathroom with a jacuzzi.'
+      ? 'Two bedrooms with living, dining and kitchen along the east side. At the north-east the floor is cut away (the X on the drawing) and Bedroom 1 becomes a gallery overlooking the double-height retreat below. A skylight from the terrace lights it from above, and Bath 2 is one large bathroom with a full shower system.'
       : 'Two bedrooms with living, dining and kitchen along the east side. Bedroom 1 spans the whole north front (6.45 m), and its eastern half is the double-height retreat with a white marble wall rising two storeys behind frameless glass. Bath 2 and the walk-in wardrobe are one large bathroom with a jacuzzi.',
     stats: [['Footprint', '6.75 × 15.50 m'], ['Bedrooms', '2'], cut ? ['Skylight', 'Over Bedroom 1'] : ['Marble wall', 'White, two storeys']],
     rooms, walls, furn,
