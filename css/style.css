@@ -376,5 +376,6 @@ body.panel { --r: 440px; } body.panel .fv-rail { right: 384px; transition: right
 /* undo: always readable, brighter once there is something to undo */
 .chip.undo { border-color: rgba(255,255,255,.55); }
 .chip.undo:disabled { opacity: .55; border-color: var(--line); }
-@media (max-width: 1240px) { .chip.undo { width: 44px; padding: 0; } .chip.undo span { display: none; } }
+@media (max-width: 1279px) { .chip.undo { width: 44px; padding: 0; } .chip.undo span { display: none; } }
 @media (max-width: 900px) { .fv-controls .chip.undo { order: 2; width: 40px; } }
+@media (min-width: 1241px) and (max-width: 1350px) { #aiBtn span { display: none; } }
