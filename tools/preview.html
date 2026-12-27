@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8" /><title>B4 catalogue preview</title><base href="../" />
+<style>html,body{margin:0;height:100%;background:#d9cdbf}#v{position:fixed;inset:0}#n{position:fixed;left:14px;top:10px;font:500 15px system-ui;color:#3a332b}</style>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script></head>
+<body><div id="v"></div><div id="n"></div>
+<!-- Development page: renders one catalogue design on the marble floor. Also makes assets/thumbs. preview.show({item, wood, fabric, accent, flip, theta, phi, zoom, floorId, clean}) -->
+<script type="module">
+  const THREE = await import('three'), u = 'three/addons/';
+  const [a, b, c, d, e] = await Promise.all(['loaders/RGBELoader.js', 'geometries/RoundedBoxGeometry.js', 'environments/RoomEnvironment.js', 'loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js'].map((p) => import(u + p)));
+  window.THREE = THREE; window.ADDONS = { RGBELoader: a.RGBELoader, RoundedBoxGeometry: b.RoundedBoxGeometry, RoomEnvironment: c.RoomEnvironment, GLTFLoader: d.GLTFLoader, BufferGeometryUtils: e };
+  for (const s of ['finishes', 'catalog', 'furn-living', 'furn-bed', 'furn-dining', 'furn-kitchen', 'furn-outdoor', 'build']) await new Promise((r) => { const el = document.createElement('script'); el.src = `js/${s}.js?${Date.now()}`; el.onload = el.onerror = r; document.body.appendChild(el); });
+  const T = THREE, B = window.B4, C = window.B4Catalog, r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(innerWidth, innerHeight); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; document.querySelector('#v').appendChild(r.domElement);
+  const sc = new T.Scene(); sc.background = new T.Color('#E6DACB'); const pm = new T.PMREMGenerator(r); sc.environment = pm.fromScene(new c.RoomEnvironment(), 0.04).texture;
+  const sun = new T.DirectionalLight('#FFF1DE', 1.5); sun.position.set(-3.5, 5.5, 4.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.5, far: 16 }); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02; sc.add(sun, new T.HemisphereLight('#F4F2EC', '#CDBFA6', 0.45));
+  const m = B.mats(); for (const k in m) if ('envMapIntensity' in m[k]) m[k].envMapIntensity = 0.7;
+  const fl = new T.Mesh(new T.PlaneGeometry(14, 14), m.marbleFloor); { const uv = fl.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 14 / 3, uv.getY(i) * 14 / 3); } fl.rotation.x = -Math.PI / 2; fl.position.y = -0.001; fl.receiveShadow = true; const wall = new T.Mesh(new T.PlaneGeometry(14, 5), m.wall); wall.receiveShadow = true; sc.add(fl, wall);
+  const cam = new T.PerspectiveCamera(32, innerWidth / innerHeight, 0.05, 60); let cur = null, last = {};
+  function show(o = {}) { o = last = { ...last, ...o }; const def = C.get(o.item); if (!def) return { error: 'no design ' + o.item, have: C.list(true).map((x) => x.id) };
+    if (cur) sc.remove(cur); const f = { t: def.t, design: def.id, x: -def.w / 2, y: -def.d / 2, w: def.w, d: def.d, face: 'n', wood: o.wood, fabric: o.fabric, accent: o.accent, accent2: o.accent2, flip: o.flip, ...(o.f || {}) }, t0 = performance.now(); cur = C.build(f, { M: B.matsFor(o.floorId || 'f1'), floorId: o.floorId || 'f1' }); sc.add(cur); cur.updateMatrixWorld(true); wall.position.set(0, 2.5, -def.d / 2 - 0.012);
+    sc.traverse((x) => { if (x.material && 'envMapIntensity' in x.material) x.material.envMapIntensity = 0.7; });
+    if (o.noCeil) cur.children.filter((x) => x.userData.ceilPart).forEach((x) => cur.remove(x));
+    const bb = new T.Box3().setFromObject(cur), s = bb.getSize(new T.Vector3()), ct = bb.getCenter(new T.Vector3()), R = Math.hypot(s.x, s.y, s.z) / 2, th = o.theta ?? 0.55, ph = o.phi ?? 1.2, v = 32 * Math.PI / 360, hh = Math.atan(Math.tan(v) * cam.aspect), dist = (R / Math.sin(Math.min(v, hh))) * (o.zoom || 0.86);
+    cam.position.set(ct.x + dist * Math.sin(ph) * Math.sin(th), Math.max(0.12, ct.y + dist * Math.cos(ph)), ct.z + dist * Math.sin(ph) * Math.cos(th)); cam.lookAt(ct); document.querySelector('#n').textContent = o.clean ? '' : `${def.label} · ${o.wood || window.B4F.get(o.floorId || 'f1').oak}`;
+    let tri = 0, calls = 0; cur.traverse((x) => { if (x.isMesh) { calls++; tri += (x.geometry.index ? x.geometry.index.count : x.geometry.attributes.position.count) / 3; } });
+    return { id: def.id, size: s.toArray().map((q) => +q.toFixed(3)), declared: [def.w, def.h, def.d], min: bb.min.toArray().map((q) => +q.toFixed(3)), max: bb.max.toArray().map((q) => +q.toFixed(3)), tri: Math.round(tri), calls, ms: Math.round(performance.now() - t0) }; }
+  addEventListener('resize', () => { r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); show(); });
+  window.preview = { show, list: () => C.list(true).map((x) => x.id) }; (function loop() { r.render(sc, cam); requestAnimationFrame(loop); })();
+  const q = Object.fromEntries(new URLSearchParams(location.search)); if (q.item) show(q); window.previewReady = true;
+</script></body></html>

@@ -20,12 +20,12 @@ const N = {
   bath: 'Kota Brown stone: leather-finish on the floor, polished on the walls. Kohler wall-hung WC and basin, a frameless glass shower screen and a backlit mirror.',
   lift: 'Kapoor Elevators passenger lift for 3 persons (204 kg), stilt to third floor, four stops opening on the same side. Stainless-steel hairline cabin, 750 × 700 mm inside, with an SS collapsible door, LED ceiling and cabin fan.',
   stair: 'Dog-leg staircase in light beige stone, matte finish, with a glass balustrade. It runs beside the lift from the stilt up to the terrace.',
-  lobby: 'The landing between lift, stair and the west-facing residence door. Spanish Beige marble, warm white walls, nothing else.',
-  bed2: 'South-west bedroom at the back of the house. Upholstered bed, a study desk at the south glazing and a TV on the east wall. Its bath sits behind a translucent glass partition, with the only wardrobe placed right beside it.',
+  lobby: 'The landing between lift, stair and the west-facing residence door. Spanish Beige marble, walls in Asian Paints Morning Glory, nothing else.',
+  bed2: 'South-west bedroom at the back of the house. A low bed with a mustard headboard and ledge stands against the west wall, under a marble slab wall with a cove light. A study desk sits by the south glazing and the TV wall is on the east. Its bath is behind a translucent glass partition, with the only wardrobe right beside it.',
   balcony: 'Open balcony 1.50 m wide in Kota Green, raw finish, with a frameless TOSTEM glass railing and two chairs.',
-  kitchen: 'Godrej modular kitchen with a polished black granite counter. Hob, chimney and sink run along the east wall under the window. All units are soft-close with a 100 mm skirting.',
+  kitchen: 'Godrej modular kitchen with a Spanish Beige worktop and splashback. Hob, chimney and sink run along the east wall. All units are soft-close with a 100 mm skirting.',
   powder: 'Guest toilet, 2.20 × 1.00 m. As the drawing notes, its door is hidden within the cupboard shutters, so the dining side reads as one clean wall.',
-  wiw: 'Walk-in wardrobe beside the translucent glass of the Bedroom 2 bath: Godrej Kreation X3 modules, 1.5 ft deep. It is the only wardrobe in this room.',
+  wiw: 'Walk-in wardrobe beside the translucent glass of the Bedroom 2 bath, with a sliding wardrobe crossed by a black band. It is the only wardrobe for this bedroom.',
 };
 
 /* ---------------- shared west core (floors 1–3) ---------------- */
@@ -36,7 +36,7 @@ const CORE = {
     { id: 'stair', name: 'Staircase', size: 'Light beige stone', r: [1.53, 3.75, 3.42, 7.1], kind: 'stair', notes: N.stair },
     { id: 'lobby', name: 'Lobby', size: '1.00 m landing', r: [0, 7.1, 3.42, 8.15], kind: 'core', notes: N.lobby },
     { id: 'powder', name: 'Guest Toilet', size: '2.20 × 1.00 m', r: [0, 8.15, 2.5, 9.3], kind: 'wet', notes: N.powder },
-    { id: 'bed2', name: 'Bedroom 2', size: '3.20 × 3.90 m', r: [0, 11.4, 3.42, 15.5], kind: '', notes: N.bed2, cam: { from: [3.0, 15.0, 1.5], to: [0.8, 12.4, 0.9] } },
+    { id: 'bed2', name: 'Bedroom 2', size: '3.20 × 3.90 m', r: [0, 11.4, 3.42, 15.5], kind: '', notes: N.bed2, cam: { from: [3.1, 12.3, 1.6], to: [0.5, 14.0, 0.8] } },
   ],
   walls: [
     // west exterior with windows as drawn (W6, ventilators, W9, W7)
@@ -64,11 +64,11 @@ const CORE = {
     { t: 'wc', x: 0.08, y: 8.5, w: 0.4, d: 0.55, face: 'w' }, { t: 'basin', x: 1.75, y: 8.2, w: 0.55, d: 0.42, face: 'n' },
     { t: 'wc', x: 0.08, y: 9.45, w: 0.4, d: 0.55, face: 'w' }, { t: 'basin', x: 1.15, y: 9.35, w: 0.55, d: 0.42, face: 'n' },
     { t: 'washer', x: 2.2, y: 9.36, w: 0.6, d: 0.6, face: 'n' },
-    { t: 'bed', x: 0.06, y: 12.5, w: 2.05, d: 1.6, face: 'w' },
-    { t: 'nightstand', x: 0.06, y: 12.0, w: 0.45, d: 0.42 }, { t: 'nightstand', x: 0.06, y: 14.18, w: 0.45, d: 0.42 },
-    { t: 'tv', x: 2.94, y: 13.45, w: 0.42, d: 1.5, face: 'e' },
-    { t: 'desk', x: 0.5, y: 14.85, w: 1.2, d: 0.55, face: 's' }, { t: 'chair', x: 0.86, y: 14.3, w: 0.48, d: 0.5, face: 'n' },
-    { t: 'rug', x: 0.9, y: 12.15, w: 1.75, d: 2.3 },
+    { t: 'marblewall', design: 'marblewall-sw', x: 0.1, y: 12.15, w: 0.05, d: 2.9, face: 'w' },
+    { t: 'bed', design: 'bed-sw', slot: 'oakSW', x: 0.15, y: 12.35, w: 2.15, d: 2.5, face: 'w' },
+    { t: 'tv', design: 'tv-wall', x: 3.06, y: 12.55, w: 0.3, d: 2.1, face: 'e' },
+    { t: 'desk', x: 2.3, y: 14.93, w: 1.05, d: 0.5, face: 's' }, { t: 'chair', x: 2.42, y: 14.42, w: 0.48, d: 0.5, face: 'n' },
+    { t: 'rug', x: 0.9, y: 12.45, w: 1.75, d: 2.3 },
     { t: 'curtain', x: 0.12, y: 15.34, w: 3.2, d: 0.1, face: 's' },
     { t: 'fridge', x: 2.87, y: 9.45, w: 0.55, d: 0.75, face: 'w' },
     // balcony
@@ -85,7 +85,7 @@ const CORE = {
 const BATH_F1 = {
   rooms: [
     { id: 'bath2', name: 'Bath · Bedroom 2', size: '1.50 × 1.90 m', poly: [[0, 9.3], [2.85, 9.3], [2.85, 10.35], [1.6, 10.35], [1.6, 11.4], [0, 11.4]], kind: 'wet', label: [1.2, 9.85], notes: N.bath + ' A walk-in shower sits behind the translucent glass partition, and the washing machine has its own niche.', cam: { from: [1.25, 11.1, 1.5], to: [0.4, 9.7, 0.8] } },
-    { id: 'wiw', name: 'Walk-in Wardrobe', size: '1.55 × 1.90 m', r: [1.6, 10.35, 3.42, 11.4], kind: '', notes: N.wiw },
+    { id: 'wiw', name: 'Walk-in Wardrobe', size: '1.55 × 1.90 m', r: [1.6, 10.35, 3.42, 11.4], kind: '', notes: N.wiw, cam: { from: [1.72, 11.22, 1.65], to: [2.9, 10.6, 0.9] } },
   ],
   walls: [
     [1.6, 10.35, 3.42, 10.35], [1.6, 10.35, 1.6, 10.6], [1.6, 10.6, 1.6, 11.3, 'd'], [1.6, 11.3, 1.6, 11.4],
@@ -94,7 +94,7 @@ const BATH_F1 = {
   ],
   furn: [
     { t: 'shower', x: 0.06, y: 10.45, w: 0.9, d: 0.9 },
-    { t: 'wardrobe', x: 1.68, y: 10.42, w: 1.7, d: 0.45, face: 'n' },
+    { t: 'wardrobe', design: 'wardrobe-sw', slot: 'oakSW', x: 1.68, y: 10.42, w: 1.68, d: 0.45, face: 'n' },
     { t: 'loft', x: 0.0, y: 9.3, w: 1.6, d: 2.1 },
   ],
 };
@@ -108,43 +108,45 @@ const BATH_BIG = {
     [3.42, 10.35, 3.42, 11.5], [3.42, 11.5, 3.42, 12.4, 'd'], [3.42, 12.4, 3.42, 15.5],
   ],
   furn: [
-    { t: 'jacuzzi', x: 0.06, y: 10.32, w: 1.7, d: 1.0 },
-    { t: 'wardrobe', x: 0.9, y: 11.47, w: 1.35, d: 0.45, face: 'n' },
+    { t: 'jacuzzi', design: 'jacuzzi-1', x: 0.1, y: 10.32, w: 1.7, d: 1.0, face: 's' },
+    { t: 'wardrobe', design: 'wardrobe-sw', slot: 'oakSW', x: 0.62, y: 11.47, w: 1.65, d: 0.45, face: 'n' },
     { t: 'loft', x: 0.0, y: 9.3, w: 2.85, d: 1.0 },
   ],
 };
 
-const EAST = (dbl, fr) => [
+/* ks = where the kitchen run starts: the window stays on the façade, but inside the run's splashback and wall units cover it */
+const EAST = (dbl, fr, ks = 10.4) => [
   [6.75, 0, 6.75, 0.15], [6.75, 0.15, 6.75, 2.25, 'g', dbl ? { hh: 5.8, frameless: true } : (fr ? { frameless: true } : undefined)], [6.75, 2.25, 6.75, 3.93],
   [6.75, 3.93, 6.75, 6.88, 'win', { s: 0.6, h: 2.5 }], [6.75, 6.88, 6.75, 7.29], [6.75, 7.29, 6.75, 9.95, 'win', { s: 0.6, h: 2.5 }],
-  [6.75, 9.95, 6.75, 10.1], [6.75, 10.1, 6.75, 12.75, 'win', { s: 1.1, h: 2.3 }], [6.75, 12.75, 6.75, 13.85], [6.75, 13.85, 6.75, 15.5, 'r'],
+  [6.75, 9.95, 6.75, ks + 0.02], [6.75, ks + 0.02, 6.75, 12.75, 'win', { s: 1.1, h: 2.3 }], [6.75, 12.75, 6.75, 13.85], [6.75, 13.85, 6.75, 15.5, 'r'],
 ];
 
-// living, first floor: free-standing sofa facing the TV on the solid east wall (keeps the Bedroom 1 door clear)
+// living, all floors: low sofa with its back to the east windows, TV wall on the west wall, coffee table between
 const LIVING_F1 = [
-  { t: 'rug', x: 4.0, y: 3.5, w: 2.3, d: 2.1 },
-  { t: 'tv', x: 3.48, y: 3.85, w: 0.42, d: 1.5, face: 'w' },
-  { t: 'sofa', x: 5.75, y: 3.5, w: 0.92, d: 2.05, face: 'e' },
-  { t: 'coffee', x: 4.65, y: 4.0, w: 0.6, d: 1.05 },
-  { t: 'floorlamp', x: 6.3, y: 2.95, w: 0.35, d: 0.35 },
+  { t: 'rug', x: 4.1, y: 2.75, w: 2.3, d: 2.3 },
+  { t: 'tv', design: 'tv-wall', x: 3.48, y: 3.35, w: 0.42, d: 2.1, face: 'w' },
+  { t: 'sofa', design: 'sofa-1', x: 5.42, y: 2.15, w: 1.2, d: 3.3, face: 'e' },
+  { t: 'coffee', design: 'coffee-1', x: 4.75, y: 3.35, w: 0.6, d: 1.1, face: 'e' },
+  { t: 'pouf', design: 'pouf-1', x: 4.7, y: 2.6, w: 0.6, d: 0.6 }, { t: 'pouf', design: 'pouf-1', x: 4.75, y: 4.6, w: 0.6, d: 0.6 },
+  { t: 'floorlamp', x: 6.25, y: 5.55, w: 0.35, d: 0.35 },
 ];
-// living, second floor: sofa facing the TV wall on the north side, armchair against the east wall
+// second floor: L sofa with the chaise at the north end, away from the dining
 const LIVING_F2 = [
-  { t: 'rug', x: 4.0, y: 4.55, w: 2.3, d: 2.4 },
-  { t: 'tv', x: 3.48, y: 5.0, w: 0.42, d: 1.5, face: 'w' },
-  { t: 'sofa', x: 5.75, y: 4.65, w: 0.92, d: 2.2, face: 'e' },
-  { t: 'armchair', x: 4.4, y: 3.0, w: 0.82, d: 0.82, face: 'n' },
-  { t: 'coffee', x: 4.6, y: 5.2, w: 0.6, d: 1.1 },
-  { t: 'floorlamp', x: 6.25, y: 3.2, w: 0.35, d: 0.35 },
+  { t: 'rug', x: 4.1, y: 4.1, w: 2.3, d: 2.4 },
+  { t: 'tv', design: 'tv-wall', x: 3.48, y: 4.15, w: 0.42, d: 2.1, face: 'w' },
+  { t: 'sofa', design: 'sofa-2', x: 4.97, y: 3.9, w: 1.65, d: 2.6, face: 'e', flip: true },
+  { t: 'armchair', design: 'lounge-2', x: 5.25, y: 2.4, w: 0.95, d: 0.9, face: 'n' },
+  { t: 'coffee', design: 'coffee-1', x: 4.75, y: 4.95, w: 0.6, d: 1.1, face: 'e' },
+  { t: 'floorlamp', x: 6.27, y: 2.45, w: 0.35, d: 0.35 },
 ];
-// living, third floor: sofa with its back to the east window, facing a TV on the west wall
+// third floor: slim two-part sofa
 const LIVING_F3 = [
-  { t: 'rug', x: 4.0, y: 3.8, w: 2.3, d: 2.6 },
-  { t: 'tv', x: 3.48, y: 4.3, w: 0.42, d: 1.5, face: 'w' },
-  { t: 'sofa', x: 5.75, y: 3.95, w: 0.92, d: 2.2, face: 'e' },
-  { t: 'armchair', x: 4.3, y: 2.45, w: 0.82, d: 0.82, face: 'n' },
-  { t: 'coffee', x: 4.6, y: 4.5, w: 0.6, d: 1.1 },
-  { t: 'floorlamp', x: 6.25, y: 3.4, w: 0.35, d: 0.35 },
+  { t: 'rug', x: 4.1, y: 3.9, w: 2.3, d: 2.4 },
+  { t: 'tv', design: 'tv-wall', x: 3.48, y: 4.05, w: 0.42, d: 2.1, face: 'w' },
+  { t: 'sofa', design: 'sofa-3', x: 5.64, y: 3.6, w: 0.98, d: 3.0, face: 'e' },
+  { t: 'armchair', design: 'lounge-3', x: 5.25, y: 2.4, w: 0.95, d: 0.9, face: 'n' },
+  { t: 'coffee', design: 'coffee-1', x: 4.75, y: 4.55, w: 0.6, d: 1.1, face: 'e' },
+  { t: 'floorlamp', x: 6.27, y: 2.45, w: 0.35, d: 0.35 },
 ];
 
 window.FLOORS = [
@@ -204,34 +206,33 @@ window.FLOORS = [
     summary: 'A two-bedroom residence entered from the lift lobby through a west-facing door. The whole east side is one open run: living at the front with the open Mandir in the north-east corner behind a single glass panel, dining against the east window, and the south-east kitchen opening to the rear balcony.',
     stats: [['Footprint', '6.75 × 15.50 m'], ['Bedrooms', '2'], ['Mandir', 'North-east corner']],
     rooms: [
-      { id: 'bed1', name: 'Bedroom 1', size: '3.20 × 3.60 m', r: [0, 0, 3.42, 3.75], kind: '', notes: 'North-west bedroom with the 1.0 m enclosed balcony zone along the front glass as a window seat. Upholstered bed facing a TV on the east wall, a 1.5 ft deep wardrobe on the south wall, sheer curtains, and its own bath.', cam: { from: [3.0, 3.3, 1.5], to: [0.9, 1.2, 0.9] } },
-      { id: 'living', name: 'Living', size: '3.10 × 4.92 m', poly: [[3.42, 0], [5.3, 0], [5.3, 1.75], [6.75, 1.75], [6.75, 5.6], [3.42, 5.6]], label: [4.9, 3.6], kind: '', notes: 'Spanish Beige marble underfoot and warm white walls. The sofa sits with its back to the east window, facing a TV on the west wall, clear of the Bedroom 1 door. Light comes from the north glazing and a warm cove.', cam: { from: [3.75, 2.0, 1.55], to: [6.3, 3.6, 1.0] } },
+      { id: 'bed1', name: 'Bedroom 1', size: '3.20 × 3.60 m', r: [0, 0, 3.42, 3.75], kind: '', notes: 'North-west bedroom with the 1.0 m enclosed balcony zone along the front glass. A low bed with a full-height oak panel and shelf niches stands against the west wall, facing the TV wall. A sliding wardrobe with a black band is on the south wall, with sheer curtains and its own bath.', cam: { from: [3.05, 2.9, 1.6], to: [0.5, 1.3, 0.9] } },
+      { id: 'living', name: 'Living', size: '3.10 × 4.92 m', poly: [[3.42, 0], [5.3, 0], [5.3, 1.75], [6.75, 1.75], [6.75, 5.6], [3.42, 5.6]], label: [4.9, 3.6], kind: '', notes: 'Spanish Beige marble underfoot and walls in Asian Paints Morning Glory. A low sofa with a rounded end and a side ledge sits with its back to the east window, facing the TV wall on the west, with a coffee table and two poufs. Light comes from the north glazing and a warm cove.', cam: { from: [3.8, 1.9, 1.6], to: [5.9, 4.2, 0.6] } },
       { id: 'mandir', name: 'Mandir', size: 'North-east corner', r: [5.3, 0, 6.75, 1.75], kind: '', notes: 'In the north-east corner of the first floor. A white marble shrine stands on the east wall, so you face east in prayer. It has a fluted stone back panel with a warm concealed light and a brass diya ledge. There are no partition walls: it stays open to the living room on the west, with a single clear glass panel on its south side.', cam: { from: [5.45, 1.35, 1.45], to: [6.45, 0.9, 1.15] } },
-      { id: 'dining', name: 'Dining', size: '3.10 × 3.75 m', r: [3.42, 5.6, 6.75, 9.35], kind: '', notes: 'A six-seat dining table set against the east window, between living and kitchen, under a slim linear pendant. The residence door from the lobby opens here.', cam: { from: [4.0, 9.1, 1.5], to: [5.7, 6.9, 0.8] } },
-      { id: 'kitchen', name: 'Kitchen + Dining', size: '3.10 × 4.50 m', r: [3.42, 9.35, 6.75, 13.85], label: [4.7, 12.3], kind: '', notes: N.kitchen + ' Built to the Godrej drawing for this floor: a 3.0 m run on the east wall with a 1.2 m return facing the dining table, in matt grey. The balcony door is on the right as you face the balcony, at the west end of the back wall, with windows across the rest.', cam: { from: [5.0, 13.55, 1.5], to: [6.2, 10.4, 0.9] } },
+      { id: 'dining', name: 'Dining', size: '3.10 × 3.75 m', r: [3.42, 5.6, 6.75, 9.35], kind: '', notes: 'A six-seat dining table in Grey Oak set against the east window under a linear brass pendant, between living and kitchen. The residence door from the lobby opens here.', cam: { from: [3.8, 8.9, 1.65], to: [5.9, 7.1, 0.6] } },
+      { id: 'kitchen', name: 'Kitchen + Dining', size: '3.10 × 4.50 m', r: [3.42, 9.35, 6.75, 13.85], label: [4.7, 12.3], kind: '', notes: N.kitchen + ' This floor has Ecru glass wall units over Grey Oak base units: a 3.0 m run on the east wall with a 1.2 m return facing the dining table. The balcony door is at the west end of the back wall, with windows across the rest.', cam: { from: [3.75, 12.3, 1.55], to: [6.4, 11.5, 1.0] } },
       { id: 'balcony', name: 'Balcony', size: '2.95 × 1.50 m', r: [3.42, 13.85, 6.75, 15.5], kind: 'bal', notes: N.balcony },
       ...CORE.rooms, ...BATH_F1.rooms,
     ],
     walls: [
-      [0, 0, 2.15, 0, 'g'], [2.15, 0, 2.4, 0], [2.4, 0, 6.75, 0, 'g'], ...EAST(false, false),
+      [0, 0, 2.15, 0, 'g'], [2.15, 0, 2.4, 0], [2.4, 0, 6.75, 0, 'g'], ...EAST(false, false, 10.3),
       [3.42, 0, 3.42, 2.35], [3.42, 2.35, 3.42, 3.25, 'd'], [3.42, 3.25, 3.42, 3.75],
       [5.3, 1.75, 6.75, 1.75, 'gp'],
       [2.85, 9.3, 3.42, 9.3],
       ...CORE.walls, ...BATH_F1.walls,
     ],
     furn: [
-      { t: 'bed', x: 0.06, y: 0.95, w: 2.05, d: 1.65, face: 'w' },
-      { t: 'nightstand', x: 0.06, y: 0.48, w: 0.45, d: 0.42 }, { t: 'nightstand', x: 0.06, y: 2.65, w: 0.45, d: 0.42 },
-      { t: 'wardrobe', x: 1.4, y: 3.25, w: 1.65, d: 0.45, face: 's' },
-      { t: 'tv', x: 2.94, y: 0.55, w: 0.42, d: 1.5, face: 'e' },
+      { t: 'bed', design: 'bed-nw', slot: 'oakNW', x: 0.1, y: 0.12, w: 2.15, d: 2.9, face: 'w' },
+      { t: 'wardrobe', design: 'wardrobe-nw', slot: 'oakNW', x: 1.4, y: 3.25, w: 1.65, d: 0.45, face: 's' },
+      { t: 'tv', design: 'tv-wall', x: 3.06, y: 0.2, w: 0.3, d: 2.1, face: 'e' },
       { t: 'curtain', x: 0.12, y: 0.07, w: 3.2, d: 0.1, face: 'n' },
       { t: 'mandir', x: 6.2, y: 0.2, w: 0.5, d: 1.3, face: 'e' }, { t: 'aasan', x: 5.5, y: 0.55, w: 0.6, d: 0.6 },
       { t: 'curtain', x: 3.55, y: 0.07, w: 1.7, d: 0.1, face: 'n' },
       ...LIVING_F1,
-      { t: 'dining', x: 5.2, y: 6.6, w: 0.95, d: 1.75 },
+      { t: 'dining', design: 'dining-1', x: 4.85, y: 6.45, w: 1.75, d: 1.9, face: 'e' },
       // Godrej kitchen, first floor: L with tall units + return
-      { t: 'counter', x: 6.03, y: 10.3, w: 0.6, d: 2.7, face: 'e' },
-      { t: 'counter', x: 4.83, y: 10.3, w: 1.2, d: 0.5, face: 'n', low: true },
+      { t: 'counter', design: 'kitchen-run', x: 6.01, y: 10.3, w: 0.62, d: 3.0, face: 'e' },
+      { t: 'counter', design: 'kitchen-return', x: 4.81, y: 10.3, w: 1.2, d: 0.5, face: 'n', low: true },
       { t: 'stool', x: 5.05, y: 9.8, w: 0.36, d: 0.36 }, { t: 'stool', x: 5.6, y: 9.8, w: 0.36, d: 0.36 },
       ...CORE.furn, ...BATH_F1.furn,
     ],
@@ -246,15 +247,15 @@ window.FLOORS = [
     w: 6.75, h: 15.5, openAir: true, drawing: 'assets/drawings/tr.png',
     orbit: { theta: 0, phi: 0.05 },
     spawn: { from: [4.2, 7.6, 180], to: [4.2, 7.6, 180] },
-    slabHoles: [[3.3, 9.15, 6.65, 12.5]],
-    summary: 'A green roof: lawn across the whole terrace and nothing else on it, no benches or tables. The 11 × 11 ft plunge pool is sunk flush into the slab just outside the stair door on the east. A pergola in the architect’s style runs east–west across the south end: a white roof frame with timber louvres on two white blade columns. Two water tanks sit on the stair-head roof inside a cage of dark vertical rods, and the skylight lights the third floor below.',
-    stats: [['Plunge pool', '≈ 11 × 11 ft · 3 ft deep, flush'], ['Flooring', 'Lawn throughout'], ['Water tanks', '2, in a rod screen']],
+    slabHoles: [[0.1, 9.2, 3.45, 12.55]],
+    summary: 'A green roof: lawn across the whole terrace and nothing else on it, no benches or tables. The 11 × 11 ft plunge pool is sunk flush into the slab against the west railing, just ahead of the pergola, and the lawn runs on past it on the east. A pergola in the architect’s style runs east–west across the south end: a white roof frame with timber louvres on two white blade columns. Two water tanks sit on the stair-head roof inside a cage of dark vertical rods, and the skylight lights the third floor below.',
+    stats: [['Plunge pool', '≈ 11 × 11 ft · 0.85 m water, flush'], ['Flooring', 'Lawn throughout'], ['Water tanks', '2, in a rod screen']],
     rooms: [
       { id: 'tgarden', name: 'Front Lawn', size: '6.75 × 3.75 m', r: [0, 0, 6.75, 3.75], kind: 'lawn', notes: 'Lawn around the skylight that brings daylight into the third-floor bedroom below.', cam: { from: [6.2, 3.4, 1.6], to: [1.4, 1.2, 0.6] } },
       { id: 'tside', name: 'East Lawn', size: '3.25 × 4.50 m', r: [3.5, 3.75, 6.75, 8.25], kind: 'lawn', notes: 'Lawn beside the stair head, with the outdoor shower on the stair-head wall.' },
-      { id: 'tpergola', name: 'Pergola', size: '6.75 × 2.90 m', r: [0, 12.6, 6.75, 15.5], kind: 'lawn', notes: 'The architect’s pergola, running east–west across the south end of the terrace: a white roof frame filled with timber louvres, carried on two white blade columns, one at each end. Lawn underneath, with nothing else on it.', cam: { from: [3.4, 9.0, 1.6], to: [3.4, 14.2, 2.2] } },
-      { id: 'teast', name: 'Pool Lawn', size: '6.75 × 4.35 m', r: [0, 8.25, 6.75, 12.6], kind: 'lawn', holes: [[3.3, 9.15, 6.65, 12.5]], notes: 'Lawn around the pool, between the stair head and the pergola.' },
-      { id: 'pool', name: 'Plunge Pool', size: '≈ 11 × 11 ft · 0.90 m deep', r: [3.3, 9.15, 6.65, 12.5], kind: 'pool', notes: 'Sunk below the terrace slab where the outdoor dining used to be, so the water is level with the lawn and you step straight down into it. About 11 × 11 ft and 3 ft deep, with a slim marble coping and an underwater warm light.', cam: { from: [4.0, 14.9, 1.7], to: [5.0, 10.8, -0.2] } },
+      { id: 'tpergola', name: 'Pergola', size: '6.75 × 2.90 m', r: [0, 12.6, 6.75, 15.5], kind: 'lawn', notes: 'The architect’s pergola, running east–west across the south end of the terrace: a white roof frame filled with timber louvres, carried on two white blade columns, one at each end. Lawn underneath, with nothing else on it.', cam: { from: [5.6, 8.8, 1.65], to: [2.8, 14.2, 1.7] } },
+      { id: 'teast', name: 'Pool Lawn', size: '6.75 × 4.35 m', r: [0, 8.25, 6.75, 12.6], kind: 'lawn', holes: [[0.1, 9.2, 3.45, 12.55]], notes: 'Lawn between the stair head and the pergola, with the pool on the west side and open grass to the east.' },
+      { id: 'pool', name: 'Plunge Pool', size: '≈ 11 × 11 ft · 0.85 m water', r: [0.1, 9.2, 3.45, 12.55], kind: 'pool', notes: 'Sunk into the terrace slab on the west side, directly ahead of the pergola, so the water sits just below the lawn. About 11 × 11 ft, lined in blue-green mosaic with Spanish Beige marble coping, two entry steps with a stainless handrail, a bench along the west side and warm underwater lights.', cam: { from: [5.4, 8.8, 1.7], to: [1.5, 11.3, -0.5] } },
       { id: 'ttoilet', name: 'Toilet', size: '1.23 × 1.70 m', r: [0, 3.75, 1.38, 5.6], kind: 'wet', notes: N.bath },
       { id: 'tlift', name: 'Lift Overrun', size: '3.60 m overhead', r: [0, 5.6, 1.53, 7.1], kind: 'core', notes: 'The lift serves the stilt to the third floor. This is its overrun, inside the stair head.' },
       { id: 'tstair', name: 'Stair Head', size: 'Mumty', r: [1.53, 3.75, 3.5, 8.25], stairR: [1.53, 3.75, 3.5, 7.1], kind: 'stair', notes: N.stair },
@@ -270,8 +271,8 @@ window.FLOORS = [
       { t: 'skylight', x: 0.4, y: 1.0, w: 1.55, d: 1.5 },
       { t: 'wc', x: 0.08, y: 4.9, w: 0.4, d: 0.55, face: 'w' }, { t: 'basin', x: 0.08, y: 3.9, w: 0.45, d: 0.5, face: 'w' },
       { t: 'oshower', x: 3.56, y: 4.1, w: 0.2, d: 0.9, face: 'w' },
-      { t: 'poolflush', x: 3.3, y: 9.15, w: 3.35, d: 3.35, depth: 0.9 },
-      { t: 'pergola3', x: 0.12, y: 12.65, w: 6.51, d: 2.73 },
+      { t: 'poolflush', design: 'pool-flush', x: 0.1, y: 9.2, w: 3.35, d: 3.35, depth: 0.9 },
+      { t: 'pergola3', design: 'pergola', x: 0.12, y: 12.65, w: 6.51, d: 2.73 },
       { t: 'tank', x: 0.45, y: 4.85, w: 1.0, d: 1.0, onRoof: true }, { t: 'tank', x: 1.85, y: 4.85, w: 1.0, d: 1.0, onRoof: true },
       { t: 'tankfins', x: 0.2, y: 4.55, w: 2.95, d: 1.6 },
     ],
@@ -280,15 +281,17 @@ window.FLOORS = [
 
 function upper({ id, level, short, title, drawing, cut }) {
   const master = cut
-    ? { id: 'master', name: 'Bedroom 1 · Gallery', size: '3.20 × 3.60 m', r: [0, 0, 3.55, 3.75], kind: '', notes: 'On the third floor, Bedroom 1 looks through a glass railing into the double-height volume and its white marble wall, like a mezzanine gallery. The terrace skylight above brings daylight straight down into the room. A 1.5 ft deep wardrobe on the south wall and a TV on a slim wall facing the bed.', cam: { from: [3.35, 2.95, 1.6], to: [5.2, 0.9, 0.2] } }
-    : { id: 'master', name: 'Bedroom 1 · Double-height Retreat', size: '6.45 × 3.60 m', label: [5.1, 1.1], poly: [[0, 0], [6.75, 0], [6.75, 2.25], [3.55, 2.25], [3.55, 3.75], [0, 3.75]], kind: '', notes: 'The full-width bedroom across the north front. Its eastern half rises two storeys behind tall TOSTEM glazing, a private double-height retreat discovered upstairs and kept away from the entrance. The back wall of that volume is the home’s single hero moment: a white marble wall, two storeys tall, behind frameless glazing. Two armchairs and a reading lamp sit before it, and the bed faces a TV on a slim wall at the edge of the room.', cam: { from: [3.3, 2.05, 1.55], to: [5.9, 0.6, 2.6] } };
+    ? { id: 'master', name: 'Bedroom 1 · Gallery', size: '3.20 × 3.60 m', r: [0, 0, 3.55, 3.75], kind: '', notes: 'On the third floor, Bedroom 1 looks through a glass railing into the double-height volume and its white marble wall, like a mezzanine gallery. The terrace skylight above brings daylight straight down into the room. A low bed with a full-height oak panel and shelf niches is on the west wall, with a sliding wardrobe on the south wall and a TV on a slim wall facing the bed.', cam: { from: [3.35, 2.75, 1.65], to: [0.6, 1.2, 0.9] } }
+    : { id: 'master', name: 'Bedroom 1', size: '3.20 × 3.60 m', r: [0, 0, 3.55, 3.75], kind: '', notes: 'The north-west bedroom, open on its east side to the double-height retreat. A low cantilevered bed stands against a full-height oak panel that turns into a canopy over it, with open shelf niches and pendant lamps on both sides. It faces a TV on a slim wall, and the sliding wardrobe on the south wall is in the same oak.', cam: { from: [2.95, 2.95, 1.55], to: [0.6, 1.15, 0.95] } };
+  const retreat = { id: 'retreat', name: 'Double-height Retreat', size: '3.25 × 2.25 m', r: [3.55, 0, 6.75, 2.25], kind: '', tall: true, notes: 'The eastern half of Bedroom 1 rises two storeys behind tall frameless glazing, a private retreat kept away from the entrance. Its back wall is the home’s single hero moment: a white marble wall, two storeys tall. Two low platform chairs and a reading lamp sit before it.', cam: { from: [3.7, 0.2, 2.1], to: [5.6, 1.7, 0.9] } };
   const rooms = [
     master,
-    { id: 'living', name: 'Living', size: '3.10 × 7.68 m', label: [5.1, 5.0], poly: [[3.55, 2.25], [6.75, 2.25], [6.75, 8.25], [3.42, 8.25], [3.42, 3.75], [3.55, 3.75]], kind: '', notes: 'Spanish Beige marble and warm white walls. ' + (cut ? 'The sofa sits with its back to the east window, facing a TV on the west wall, with an armchair by the north wall.' : 'The sofa sits with its back to the east window, facing a TV on the west wall, with an armchair to the north.') + ' The hills fill both east windows.', cam: { from: [6.3, 7.9, 1.55], to: [4.2, 3.0, 1.0] } },
-    { id: 'kitchen', name: 'Kitchen + Dining', size: '3.10 × 5.62 m', label: [4.6, 11.4], r: [3.42, 8.25, 6.75, 13.85], kind: '', notes: N.kitchen + (cut ? ' Built to the Godrej drawing for this floor: a straight 3.0 m run and a free-standing 820 × 700 mm island.' : ' Built to the Godrej drawing for this floor: the main run on the east wall, a tall glass-fronted crockery unit on the west wall, and an 820 × 700 mm island.') + ' Cabinets are matt grey. The six-seat dining table sits against the east window at the living end, and the balcony door is on the right as you face the balcony (west end), with windows across the rest.', cam: { from: [5.0, 13.55, 1.5], to: [6.2, 10.4, 0.9] } },
+    { id: 'living', name: 'Living', size: '3.10 × 7.68 m', label: [5.1, 5.0], poly: [[3.55, 2.25], [6.75, 2.25], [6.75, 8.25], [3.42, 8.25], [3.42, 3.75], [3.55, 3.75]], kind: '', notes: 'Spanish Beige marble and walls in Asian Paints Morning Glory. ' + (cut ? 'A slim two-part sofa with a side ledge' : 'An L-shaped sofa with a chaise') + ' sits with its back to the east window, facing the TV wall on the west, with a low platform chair to the north. The hills fill both east windows.', cam: { from: [3.75, 7.5, 1.65], to: [5.9, 4.4, 0.6] } },
+    { id: 'kitchen', name: 'Kitchen + Dining', size: '3.10 × 5.62 m', label: [4.6, 11.4], r: [3.42, 8.25, 6.75, 13.85], kind: '', notes: N.kitchen + (cut ? ' This floor has Onyx Grey glass with Silver Oak: a straight 3.0 m run and a free-standing 820 × 700 mm island.' : ' This floor has Mistry Grey glass with Canterbury Oak: the main run on the east wall, a tall glass-fronted crockery unit on the west wall and an 820 × 700 mm island.') + ' The six-seat dining table sits against the east window at the living end, and the balcony door is at the west end of the back wall, with windows across the rest.', cam: { from: [3.9, 11.0, 1.6], to: [6.3, 12.1, 0.9] } },
     { id: 'balcony', name: 'Balcony', size: '2.95 × 1.50 m', r: [3.42, 13.85, 6.75, 15.5], kind: 'bal', notes: N.balcony },
     ...CORE.rooms, ...BATH_BIG.rooms,
   ];
+  if (!cut) rooms.splice(1, 0, retreat);
   if (cut) rooms.splice(1, 0, { id: 'void', name: 'Double-height Void', size: '3.25 × 2.25 m', r: [3.55, 0, 6.75, 2.25], kind: 'void', notes: 'The X on the drawing: the upper half of the second-floor retreat. You look down into it from the gallery railing, and the white marble wall continues up through it.', cam: { from: [3.25, 0.5, 1.6], to: [5.6, 1.6, -0.8] } });
 
   const walls = [
@@ -301,22 +304,21 @@ function upper({ id, level, short, title, drawing, cut }) {
   if (cut) walls.push([3.55, 0.1, 3.55, 2.25, 'r']);
 
   const furn = [
-    { t: 'bed', x: 0.06, y: 0.75, w: 2.1, d: 1.9, face: 'w' },
-    { t: 'nightstand', x: 0.06, y: 0.28, w: 0.5, d: 0.42 }, { t: 'nightstand', x: 0.06, y: 2.7, w: 0.5, d: 0.42 },
-    { t: 'wardrobe', x: 1.4, y: 3.25, w: 1.65, d: 0.45, face: 's' },
+    { t: 'bed', design: 'bed-nw', slot: 'oakNW', x: 0.1, y: 0.12, w: 2.15, d: 2.9, face: 'w' },
+    { t: 'wardrobe', design: 'wardrobe-nw', slot: 'oakNW', x: 1.4, y: 3.25, w: 1.65, d: 0.45, face: 's' },
     { t: 'curtain', x: 0.12, y: 0.07, w: 3.2, d: 0.1, face: 'n' },
-    { t: 'tv', x: 2.75, y: 0.75, w: 0.42, d: 1.4, face: 'e' },
+    { t: 'tv', design: 'tv-wall', x: 2.89, y: 0.65, w: 0.3, d: 1.4, face: 'e' },
     ...(cut ? LIVING_F3 : LIVING_F2),
-    { t: 'dining', x: 5.2, y: 8.5, w: 0.95, d: 1.75 },
-    { t: 'counter', x: 6.03, y: 10.4, w: 0.6, d: 2.7, face: 'e' },
-    { t: 'island', x: 4.6, y: 12.3, w: 0.7, d: 0.82 },
-    ...(cut ? [] : [{ t: 'tall', x: 3.48, y: 12.55, w: 0.32, d: 1.05, face: 'w', tone: 'kitchen', glass: true }]),
+    { t: 'dining', design: cut ? 'dining-4' : 'dining-3', x: 4.85, y: 8.35, w: 1.75, d: 1.9, face: 'e' },
+    { t: 'counter', design: 'kitchen-run', x: 6.01, y: 10.4, w: 0.62, d: 3.0, face: 'e' },
+    { t: 'island', design: 'kitchen-island', x: 4.52, y: 12.3, w: 0.7, d: 0.82 },
+    ...(cut ? [] : [{ t: 'tall', design: 'kitchen-tall', x: 3.48, y: 12.55, w: 0.32, d: 1.05, face: 'w', tone: 'kitchen', glass: true }]),
     ...CORE.furn, ...BATH_BIG.furn,
   ];
   if (!cut) furn.push(
     { t: 'onyx', x: 3.6, y: 1.98, w: 3.1, d: 0.22, face: 's', h: 5.75 },
-    { t: 'armchair', x: 4.15, y: 0.45, w: 0.78, d: 0.78, face: 'n' }, { t: 'armchair', x: 5.6, y: 0.45, w: 0.78, d: 0.78, face: 'n' },
-    { t: 'sidetable', x: 5.03, y: 0.6, w: 0.42, d: 0.42 }, { t: 'floorlamp', x: 6.3, y: 1.35, w: 0.32, d: 0.32 },
+    { t: 'armchair', design: 'lounge-3', x: 4.1, y: 0.4, w: 0.95, d: 0.9, face: 'n' }, { t: 'armchair', design: 'lounge-3', x: 5.55, y: 0.4, w: 0.95, d: 0.9, face: 'n' },
+    { t: 'sidetable', x: 5.09, y: 0.6, w: 0.42, d: 0.42 }, { t: 'floorlamp', x: 6.3, y: 1.4, w: 0.32, d: 0.32 },
     { t: 'rug', x: 3.9, y: 0.3, w: 2.6, d: 1.5 });
   else furn.push({ t: 'onyx', x: 3.6, y: 1.98, w: 3.1, d: 0.22, face: 's', h: 2.85, upper: true });
 

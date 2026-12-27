@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>B4 · Godrej Hillview · Khopoli</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,69 +12,106 @@
   <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11"/></symbol>
+    <symbol id="i-back" viewBox="0 0 20 20"><path d="M17 10H3.5M9 4.5L3.5 10 9 15.5"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-1.9-4.4M16.2 2.8v3.7h-3.7"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 20 20"><path d="M10 2.5v15M7.5 5.5v9H2.5zM12.5 5.5v9h5z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 20 20"><path d="M7 7h10v10H7zM13 7V3H3v10h4"/></symbol>
+    <symbol id="i-bin" viewBox="0 0 20 20"><path d="M3.5 5.5h13M7.5 5.5V3h5v2.5M5 5.5l.8 11.5h8.4L15 5.5M8.3 8.5v5.5M11.7 8.5v5.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 20 20"><path d="M7 3.5L3 7.5l4 4M3 7.5h8.5a4.5 4.5 0 0 1 0 9H7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 3.5v13M3.5 10h13"/></symbol>
+    <symbol id="i-check" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.100l1.7 1.7M15.8 4.2l-1.7 1.7M5.9 14.100l-1.7 1.7"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 20 20"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z"/></symbol>
+    <symbol id="i-guide" viewBox="0 0 20 20"><path d="M10 2.5l1.7 5.8 5.8 1.7-5.8 1.7L10 17.5l-1.7-5.8L2.5 10l5.8-1.7z"/></symbol>
+    <symbol id="i-lift" viewBox="0 0 20 20"><path d="M6.5 8L10 4l3.5 4M6.5 12l3.5 4 3.5-4"/></symbol>
+  </defs></svg>
+
   <div class="view3d" id="view3d"></div>
   <div class="veil on" id="veil"><span id="veilText">Preparing the house…</span></div>
 
   <!-- ============ LANDING: only the house ============ -->
   <div class="land" id="land">
     <div class="mark"><span class="mono">B4</span><span class="mark-name">Godrej Hillview · Khopoli</span></div>
-    <div class="land-ctl"><div class="seg" id="landTime"><button data-n="0" class="on">Day</button><button data-n="1">Evening</button></div><button class="chip" id="aiBtn2">✦ AI guide</button><button class="chip" id="dashBtn">Overview</button></div>
+    <div class="land-ctl"><div class="seg time" role="group" aria-label="Lighting"><button data-n="0" class="on" aria-label="Day"><svg class="ic"><use href="#i-sun"/></svg><span>Day</span></button><button data-n="1" aria-label="Evening"><svg class="ic"><use href="#i-moon"/></svg><span>Evening</span></button></div><button class="chip" id="aiBtn2" aria-controls="ai"><svg class="ic"><use href="#i-guide"/></svg>AI guide</button><button class="chip" id="dashBtn" aria-controls="dash">Overview</button></div>
     <div class="hero-card" id="heroCard">
       <div class="hc-level"><span class="hc-label">Level</span><span class="hc-num" id="hcNum">1</span></div>
-      <div class="hc-body"><div class="hc-title" id="hcTitle"></div><div class="hc-tag" id="hcTag"></div><div class="hc-cta">Step inside →</div></div>
+      <div class="hc-body"><div class="hc-title" id="hcTitle"></div><div class="hc-tag" id="hcTag"></div><div class="hc-cta">Step inside</div></div>
     </div>
     <ol class="floor-rail" id="floorRail"></ol>
     <div class="hero-hint"><span class="diamond"></span><span>Drag to turn the house · hover a level · click to step inside</span></div>
   </div>
 
   <!-- ============ INSIDE ============ -->
-  <section class="fv" id="floorView">
-    <header class="fv-top">
-      <button class="chip back" id="fvBack">← <span id="backLabel">The House</span></button>
+  <section class="fv" id="floorView" aria-label="Inside the house">
+    <header class="fv-top" id="fvTop">
+      <button class="chip back" id="fvBack" aria-label="Back to the house"><svg class="ic"><use href="#i-back"/></svg><span id="backLabel">The House</span></button>
       <div class="fv-title"><span class="fv-num" id="fvNum">1</span><div><h2 id="exTitle"></h2><p id="exTag"></p></div></div>
       <div class="fv-controls">
         <button class="chip primary" id="walkBtn">Walk inside</button>
-        <div class="seg" id="timeSeg"><button data-n="0" class="on">Day</button><button data-n="1">Evening</button></div>
-        <button class="chip" id="custBtn">Customise</button>
-        <button class="chip" id="aiBtn">✦ AI guide</button>
+        <div class="seg time" role="group" aria-label="Lighting"><button data-n="0" class="on" aria-label="Day"><svg class="ic"><use href="#i-sun"/></svg><span>Day</span></button><button data-n="1" aria-label="Evening"><svg class="ic"><use href="#i-moon"/></svg><span>Evening</span></button></div>
+        <button class="chip sq" id="undoBtn" aria-label="Undo" title="Undo (Ctrl + Z)" disabled><svg class="ic"><use href="#i-undo"/></svg></button>
+        <button class="chip" id="addBtn" aria-controls="add" aria-expanded="false"><svg class="ic"><use href="#i-plus"/></svg><span>Furniture</span></button>
+        <button class="chip" id="custBtn" aria-controls="cust" aria-expanded="false">Customise</button>
+        <button class="chip" id="aiBtn" aria-controls="ai" aria-expanded="false" aria-label="AI guide"><svg class="ic"><use href="#i-guide"/></svg><span>AI guide</span></button>
       </div>
     </header>
-    <aside class="fv-panel" id="fvPanel">
+    <aside class="fv-panel" id="fvPanel" aria-label="About this level">
       <p class="fv-summary" id="exSummary"></p><dl class="ex-stats" id="exStats"></dl>
       <p class="list-title">Step into a room</p><ul class="room-list" id="roomList"></ul>
     </aside>
     <div class="room-card" id="roomCard" hidden><p class="eyebrow" id="rcFloor"></p><h3 id="rcName"></h3><p class="rc-size" id="rcSize"></p><p class="rc-notes" id="rcNotes"></p></div>
-    <nav class="fv-rail" id="fvRail"></nav>
+    <nav class="fv-rail" id="fvRail" aria-label="Levels"></nav>
     <div class="mini" id="mini" hidden><div id="miniPlan"></div></div>
-    <div class="selbar" id="selBar" hidden><span id="selName"></span><button class="chip" id="rotBtn">⟳ Rotate</button><button class="chip" id="delBtn">Remove</button><span class="sw-row" id="selSw"></span></div>
-    <button class="chip liftchip" id="liftBtn" hidden>▲▼ Call lift</button>
-    <div class="joy" id="joy" hidden><i></i></div>
-    <div class="stage-hint" id="stageHint"></div>
+    <button class="chip liftchip" id="liftBtn" hidden><svg class="ic"><use href="#i-lift"/></svg>Call lift</button>
+    <div class="joy" id="joy" hidden aria-hidden="true"><i></i></div>
+    <div class="stage-hint" id="stageHint" role="status"></div>
+
+    <!-- placing a new piece -->
+    <div class="placebar glass" id="placeBar" hidden role="group" aria-label="Place the furniture">
+      <p id="plText" role="status"></p>
+      <div><button class="chip primary" id="plDrop">Place</button><button class="chip" id="plRot"><svg class="ic"><use href="#i-rotate"/></svg>Rotate<kbd>R</kbd></button><button class="chip" id="plFlip"><svg class="ic"><use href="#i-flip"/></svg>Flip<kbd>F</kbd></button><button class="chip" id="plCancel">Cancel<kbd>Esc</kbd></button></div>
+    </div>
+
+    <!-- editing the selected piece -->
+    <aside class="edit glass" id="edit" hidden aria-label="Edit this piece">
+      <header><p class="eyebrow" id="edGroup"></p><h3 id="edName"></h3><button class="x" id="edClose" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></header>
+      <div class="ed-tools">
+        <button id="edRot" title="Rotate (R)"><svg class="ic"><use href="#i-rotate"/></svg>Rotate</button><button id="edFlip" title="Flip left and right (F)"><svg class="ic"><use href="#i-flip"/></svg>Flip</button>
+        <button id="edCopy" title="Duplicate"><svg class="ic"><use href="#i-copy"/></svg>Duplicate</button><button id="edDel" title="Remove (Delete)"><svg class="ic"><use href="#i-bin"/></svg>Remove</button>
+      </div>
+      <div class="ed-body" id="edBody"></div>
+      <button class="chip wide" id="edReset">Reset colours</button>
+    </aside>
   </section>
 
+  <!-- add furniture -->
+  <aside class="side glass" id="add" hidden aria-labelledby="addT" tabindex="-1">
+    <button class="x" data-close="add" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button><h3 id="addT">Add furniture</h3>
+    <p class="fine">Choose a design, then set it down in any room, on the balcony or the terrace. It turns to stand flush against a wall.</p>
+    <div id="addList"></div>
+  </aside>
+
   <!-- customise -->
-  <aside class="side glass" id="cust" hidden>
-    <button class="x" data-close="cust">×</button><h3>Customise</h3>
-    <p class="list-title">Colour scheme</p><div class="pills" id="presets"></div>
-    <p class="list-title">Floor</p><div class="pills" id="floorsT"></div>
-    <div id="colRows"></div>
-    <p class="list-title">Add an object</p><div class="pills" id="addObj"></div>
-    <p class="list-title">Rendering quality</p><div class="pills" id="qSeg"></div>
-    <button class="chip wide" id="resetBtn">Reset this level’s furniture</button>
-    <p class="fine">Click any piece of furniture to move, rotate, recolour or remove it. Changes are saved on this device.</p>
+  <aside class="side glass" id="cust" hidden aria-labelledby="cuT" tabindex="-1">
+    <button class="x" data-close="cust" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button><h3 id="cuT">Customise</h3>
+    <section class="cu" id="cuFloor"></section>
+    <section class="cu" id="cuHouse"></section>
+    <p class="fine">Click any piece of furniture to move it, turn it, or change its design and colours. Everything is saved on this device.</p>
   </aside>
 
   <!-- AI guide -->
-  <aside class="side glass ai" id="ai" hidden>
-    <button class="x" data-close="ai">×</button><h3>✦ AI guide</h3>
-    <div class="ai-log" id="aiLog"></div>
-    <form class="ai-form" id="aiForm"><input id="aiIn" placeholder="Ask, or say “take me to the pool at night”" autocomplete="off" /><button class="chip primary">Send</button></form>
+  <aside class="side glass ai" id="ai" hidden aria-labelledby="aiT" tabindex="-1">
+    <button class="x" data-close="ai" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button><h3 id="aiT">AI guide</h3>
+    <div class="ai-log" id="aiLog" role="log"></div>
+    <form class="ai-form" id="aiForm"><input id="aiIn" aria-label="Message to the AI guide" placeholder="Ask, or give it a task" autocomplete="off" maxlength="2000" /><button class="chip primary" id="aiSend">Send</button></form>
   </aside>
 
   <!-- overview dashboard -->
-  <div class="dash" id="dash" hidden><div class="dash-in">
-    <button class="x" data-close="dash">×</button>
-    <p class="eyebrow">B4 · Godrej Hillview · Khopoli</p><h2>Greens below. Water above. People together.</h2>
+  <div class="dash" id="dash" hidden role="dialog" aria-modal="true" aria-labelledby="dashT" tabindex="-1"><div class="dash-in">
+    <button class="x" data-close="dash" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+    <p class="eyebrow">B4 · Godrej Hillview · Khopoli</p><h2 id="dashT">Greens below. Water above. People together.</h2>
     <div class="dgrid" id="dFacts"></div>
     <p class="list-title">Levels</p><div class="dgrid lv" id="dLevels"></div>
     <div class="dcols"><div class="gcard"><p class="list-title">Materials</p><div id="dMats"></div></div><div class="gcard"><p class="list-title">Signature features</p><ul id="dFeat"></ul></div><div class="gcard"><p class="list-title">In this tour</p><ul id="dTour"></ul></div></div>
@@ -85,13 +122,15 @@
   <div class="fatal" id="fatal" hidden>The 3D engine could not load. Check your internet connection, then run start.bat again.</div>
 
   <script type="module">
+    // saved settings that are not plain objects would stop anything new from being saved: drop them first
+    for (const k of ['b4-finish1', 'b4-theme4']) try { const v = JSON.parse(localStorage.getItem(k) || '{}'); if (!v || typeof v !== 'object' || Array.isArray(v)) throw 0; } catch (e) { try { localStorage.removeItem(k); } catch (err) {} }
     try {
       const THREE = await import('three');
       const u = 'three/addons/', [a, b, c, d, e, f, g, h, i, j] = await Promise.all(['loaders/RGBELoader.js', 'postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js', 'postprocessing/UnrealBloomPass.js', 'postprocessing/GTAOPass.js', 'postprocessing/OutputPass.js', 'geometries/RoundedBoxGeometry.js', 'environments/RoomEnvironment.js', 'loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js'].map((p) => import(u + p)));
       window.THREE = THREE;
       window.ADDONS = { RGBELoader: a.RGBELoader, EffectComposer: b.EffectComposer, RenderPass: c.RenderPass, UnrealBloomPass: d.UnrealBloomPass, GTAOPass: e.GTAOPass, OutputPass: f.OutputPass, RoundedBoxGeometry: g.RoundedBoxGeometry, RoomEnvironment: h.RoomEnvironment, GLTFLoader: i.GLTFLoader, BufferGeometryUtils: j };
     } catch (err) { console.error(err); }
-    for (const s of ['js/data.js', 'js/plan2d.js', 'js/build.js', 'js/world.js', 'js/landing.js', 'js/app.js']) await new Promise((r) => { const el = document.createElement('script'); el.src = s; el.onload = r; el.onerror = r; document.body.appendChild(el); });
+    for (const s of ['js/data.js', 'js/plan2d.js', 'js/finishes.js', 'js/catalog.js', 'js/furn-living.js', 'js/furn-bed.js', 'js/furn-dining.js', 'js/furn-kitchen.js', 'js/furn-outdoor.js', 'js/build.js', 'js/world.js', 'js/landing.js', 'js/app.js']) await new Promise((r) => { const el = document.createElement('script'); el.src = s; el.onload = r; el.onerror = r; document.body.appendChild(el); });
   </script>
 </body>
 </html>

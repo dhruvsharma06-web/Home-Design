@@ -20,14 +20,41 @@
   function icon(f, w, d) {
     const hw = w / 2, hd = d / 2;
     const R = (x, y, ww, hh, cls = 'fu', rx = 4) => `<rect class="${cls}" x="${x}" y="${y}" width="${ww}" height="${hh}" rx="${rx}"/>`;
+    const P = (cls, path) => `<path class="${cls}" d="${path}"/>`;
     switch (f.t) {
       case 'bed':
         return R(-hw, -hd, w, d, 'fu', 6) + R(-hw, -hd, w, 12, 'fu2', 3) +
           R(-hw + 10, -hd + 18, w / 2 - 15, 28, 'fu', 8) + R(5, -hd + 18, w / 2 - 15, 28, 'fu', 8) +
           `<path class="fu-line" d="M${-hw} ${-hd + d * 0.42} H${hw}"/>`;
-      case 'sofa':
-        return R(-hw, -hd, w, d, 'fu2', 10) + R(-hw + 12, -hd + 22, w - 24, d - 26, 'fu', 6) +
-          `<path class="fu-line" d="M${-hw + 12 + (w - 24) / 3} ${-hd + 22} v${d - 26} M${-hw + 12 + (2 * (w - 24)) / 3} ${-hd + 22} v${d - 26}"/>`;
+      case 'sofa': {
+        let s;
+        switch (f.design) {
+          case 'sofa-1':
+            s = P('fu2', 'M-105 -60 H155 Q165 -60 165 -50 V50 Q165 60 155 60 H-105 A60 60 0 0 1 -105 -60 Z') +
+              P('fu', 'M-105 -38 H132 V54 H-105 A46 46 0 0 1 -105 -38 Z') +
+              P('fu-line', 'M-52 -38 V54 M40 -38 V54') + R(136, -53, 23, 106, 'fu-solid', 5);
+            break;
+          case 'sofa-2':
+            s = P('fu2', 'M-120 -82.5 H120 Q130 -82.5 130 -72.5 V72.5 Q130 82.5 120 82.5 H48 Q38 82.5 38 72.5 V17.5 H-120 Q-130 17.5 -130 7.5 V-72.5 Q-130 -82.5 -120 -82.5 Z') +
+              R(-120, -60, 77, 71) + R(-41, -60, 77, 71) + R(42, -60, 80, 136, 'fu', 8);
+            break;
+          case 'sofa-3':
+            s = R(-150, -49, 266, 98, 'fu2', 12) + R(-142, -33, 123, 75, 'fu', 10) +
+              R(-15, -33, 123, 75, 'fu', 10) + R(116, -40, 34, 80, 'fu-solid', 5);
+            break;
+          default:
+            s = R(-hw, -hd, w, d, 'fu2', 10) + R(-hw + 12, -hd + 22, w - 24, d - 26, 'fu', 6) +
+              P('fu-line', `M${-hw + 12 + (w - 24) / 3} ${-hd + 22} v${d - 26} M${-hw + 12 + (2 * (w - 24)) / 3} ${-hd + 22} v${d - 26}`);
+        }
+        return f.flip ? `<g transform="scale(-1 1)">${s}</g>` : s;
+      }
+      case 'pouf': {
+        const inset = Math.min(w, d) * 0.12;
+        return R(-hw, -hd, w, d, 'fu2', inset * 2) +
+          R(-hw + inset, -hd + inset, w - 2 * inset, d - 2 * inset, 'fu', inset);
+      }
+      case 'marblewall':
+        return R(-hw, -hd, w, d, 'fu-solid', 0);
       case 'armchair': case 'lounge':
         return R(-hw, -hd, w, d, 'fu2', 14) + R(-hw + 10, -hd + 18, w - 20, d - 24, 'fu', 10);
       case 'lounger':
@@ -49,6 +76,25 @@
       case 'chair':
         return R(-hw, -hd, w, d, 'fu', 8);
       case 'dining': {
+        let top;
+        switch (f.design) {
+          case 'dining-1':
+            top = R(-95, -47.5, 190, 95, 'fu-solid', 47.5);
+            break;
+          case 'dining-3':
+            top = P('fu-solid', 'M-95 0 C-95 -30 -73 -47.5 -44 -47.5 C-20 -47.5 -12 -36 5 -36 C24 -36 32 -47.5 51 -47.5 C77 -47.5 95 -30 95 0 C95 30 65 47.5 0 47.5 C-65 47.5 -95 30 -95 0 Z');
+            break;
+          case 'dining-4':
+            top = R(-95, -47.5, 190, 95, 'fu-solid', 16);
+            break;
+        }
+        if (top) {
+          let chairs = '';
+          for (const x of [-56, 0, 56]) {
+            chairs += R(x - 20, -82, 40, 38, 'fu', 8) + R(x - 20, 44, 40, 38, 'fu', 8);
+          }
+          return chairs + top;
+        }
         const seats = f.seats || 6;
         let s = '';
         const tw = Math.min(w, d) === w ? w * 0.62 : w;
@@ -74,6 +120,12 @@
         return R(-hw, -hd, w, d, 'fu', 4) + `<ellipse class="fu2" cx="0" cy="3" rx="${hw - 10}" ry="${hd - 12}"/>`;
       case 'tub':
         return R(-hw, -hd, w, d, 'fu', 6) + R(-hw + 8, -hd + 8, w - 16, d - 16, 'fu2', 30);
+      case 'jacuzzi': {
+        const x = hw * 0.86, y = hd * 0.76;
+        return R(-hw, -hd, w, d, 'fu', 10) +
+          P('fu2', `M${-x} 0 Q${-x} ${-y} ${-x * 0.5} ${-y} C${-x * 0.15} ${-y} ${x * 0.15} ${-y * 0.8} ${x * 0.5} ${-y} Q${x} ${-y} ${x} 0 Q${x} ${y} ${x * 0.5} ${y} H${-x * 0.5} Q${-x} ${y} ${-x} 0 Z`) +
+          P('fu-line', `M${x * 0.48} ${-y} Q${x * 0.16} 0 ${x * 0.48} ${y}`);
+      }
       case 'shower':
         return R(-hw, -hd, w, d, 'shower', 2) + `<circle class="fu" r="6"/>`;
       case 'plant':
@@ -100,6 +152,17 @@
       case 'pool':
         return R(-hw, -hd, w, d, 'pool', 6) + R(-hw + 12, -hd + 12, w - 24, d - 24, 'pool2', 4) +
           R(-hw + 12, -hd + 12, 45, d - 24, 'poolstep', 2);
+      case 'poolflush': {
+        const x = hw - 22, y = -hd + 22;
+        return R(-hw, -hd, w, d, 'pool', 0) + R(-x, y, 2 * x, d - 44, 'pool2', 0) +
+          R(0, y, x, 30, 'poolstep', 0) + R(0, y + 30, x, 30, 'poolstep', 0) +
+          R(-x, y, 45, d - 44, 'poolstep', 0) + P('fu-line', `M7 ${-hd - 4} V${y + 65}`);
+      }
+      case 'pergola3': {
+        let s = R(-hw, -hd, w, d, 'pergola', 0) + R(-hw + 25, -hd + 25, w - 50, d - 50, 'pergola', 0);
+        for (let x = -hw + 40; x < hw - 25; x += 20) s += P('slat', `M${x} ${-hd + 25} V${hd - 25}`);
+        return s + R(-hw, -hd, 25, d, 'fu-solid', 0) + R(hw - 25, -hd, 25, d, 'fu-solid', 0);
+      }
       case 'pergola': {
         let s = R(-hw, -hd, w, d, 'pergola', 0);
         for (let x = -hw + 20; x < hw; x += 30) s += `<path class="slat" d="M${x} ${-hd} V${hd}"/>`;

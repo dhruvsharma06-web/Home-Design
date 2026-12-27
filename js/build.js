@@ -1,8 +1,8 @@
 /* B4 — materials, theme, furniture, stairs, walls, levels and the surrounding site.
    Uses window.THREE + window.ADDONS (module bootstrap in index.html). Exposes window.B4. */
 (function () {
-  const T = window.THREE, AD = window.ADDONS || {};
-  if (!T) return;
+  const T = window.THREE, AD = window.ADDONS || {}, F4 = window.B4F, CAT = window.B4Catalog;
+  if (!T || !F4 || !CAT) return;
   const H = 2.9, SLAB = 0.3;
   const ROT = { n: 0, s: Math.PI, e: -Math.PI / 2, w: Math.PI / 2 };
   const MOVABLE = new Set(['bed', 'nightstand', 'armchair', 'lounge', 'sofa', 'coffee', 'rug', 'dining', 'stool', 'chair', 'desk', 'bench', 'plant', 'floorlamp', 'sidetable', 'lounger', 'aasan', 'verna', 'boulder', 'tv']);
@@ -13,39 +13,26 @@
   const bbox = (pts) => { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
 
   /* ============================ theme ============================ */
-  const PRESETS = {
-    'Render': { wall: '#F3F0E8', floor: 'marble', fabric: '#E6E1D8', accent: '#C9C2B6', joinery: '#F3F0E8', kitchen: '#A9ACAE', fins: '#A8774D', frame: '#B9AC9B' },
-    'Greige & White': { wall: '#F1EEE8', floor: 'marble', fabric: '#CFC6BA', accent: '#A89D8F', joinery: '#F4F1EB', kitchen: '#B4AA9B', fins: '#B9AC9B', frame: '#8D9095' },
-    'Olive & Oak': { wall: '#EDE8DE', floor: 'oak', fabric: '#E3DACB', accent: '#70745F', joinery: '#EFEADF', kitchen: '#70745F', fins: '#9A7650', frame: '#2B2C2A' },
-    'Stone & Charcoal': { wall: '#E9E7E2', floor: 'stone', fabric: '#B9B2A8', accent: '#5B6068', joinery: '#E6E3DD', kitchen: '#3F4246', fins: '#6E6A64', frame: '#1F2022' },
-  };
+  /* walls + ceilings: Asian Paints Morning Glory. Floors: Spanish Beige marble. The oaks, kitchens and upholstery live in finishes.js (window.B4F). */
+  const THEME0 = { wall: '#F0ECE1', floor: 'beige', joinery: '#EFEBE1', fins: '#A8774D', frame: '#8F877C' };
   const FLOORS_T = {
-    marble: { label: 'Spanish Beige marble', color: '#E2D2B8', c: 'marble_c.jpg', n: 'marble_n.jpg', rough: 0.3, rep: 1 },
-    white: { label: 'White marble', color: '#F1EEE9', c: 'marble_c.jpg', n: 'marble_n.jpg', rough: 0.26, rep: 1 },
-    oak: { label: 'Oak timber', color: '#D9B78D', c: 'wood_c.jpg', n: 'wood_n.jpg', rough: 0.55, rep: 1.5 },
-    stone: { label: 'Grey limestone', color: '#B4AFA6', c: 'stone_c.jpg', n: 'stone_n.jpg', rough: 0.7, rep: 1.5 },
+    beige: { label: 'Spanish Beige marble', color: '#BFAE9A', c: 'marble_beige_c.jpg', f: 'marble_floor_c.jpg', rough: 0.3 },
+    white: { label: 'White temple marble', color: '#F1EEE9', c: 'marble_white_c.jpg', f: 'marble_white_floor_c.jpg', rough: 0.26 },
   };
-  let THEME = { ...PRESETS.Render };
-  try { Object.assign(THEME, JSON.parse(localStorage.getItem('b4-theme3') || '{}')); } catch (e) {}
+  let THEME = { ...THEME0 };
+  try { Object.assign(THEME, JSON.parse(localStorage.getItem('b4-theme4') || '{}')); } catch (e) {}
 
   /* ============================ textures + materials ============================ */
-  const TL = new T.TextureLoader(), texCache = {};
-  let maxAniso = 8;
-  function setMap(mat, prop, file, srgb, rep) {
-    const key = file + '|' + (rep || 1) + '|' + (srgb ? 1 : 0);
-    if (!texCache[key]) texCache[key] = new Promise((res) => TL.load('assets/tex/' + file, (t) => { t.wrapS = t.wrapT = T.RepeatWrapping; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = maxAniso; if (rep) t.repeat.set(rep, rep); res(t); }, undefined, () => res(null)));
-    const tok = (mat.userData['tok_' + prop] = Math.random());
-    texCache[key].then((t) => { if (t && mat.userData['tok_' + prop] === tok) { mat[prop] = t; mat.needsUpdate = true; } });
-  }
+  let maxAniso = 8; const setMap = F4.setMap;
   let M = null;
   function mats() {
     if (M) return M;
     const std = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, ...o });
     const tx = (color, o, maps, tile, rep) => { const m = std(color, o); m.userData.tile = tile; if (maps.c) setMap(m, 'map', maps.c, true, rep); if (maps.n) setMap(m, 'normalMap', maps.n, false, rep); return m; };
     M = {
-      marble: tx('#E2D2B8', { roughness: 0.3 }, {}, 1.8),
-      wall: tx('#F3F0E8', { roughness: 0.95 }, { n: 'plaster_n.jpg' }, 2.2),
-      ceiling: std('#F3F0EA', { roughness: 1 }),
+      marble: tx('#BFAE9A', { roughness: 0.22 }, {}, 3), marbleFloor: tx('#BFAE9A', { roughness: 0.22 }, {}, 3),   // slab (tops, steps, walls) + the same stone laid as floor tiles with joints
+      wall: tx('#F0ECE1', { roughness: 0.95, normalScale: new T.Vector2(0.18, 0.18) }, { n: 'plaster_n.jpg' }, 2.2),
+      ceiling: std('#F0ECE1', { roughness: 1 }),
       kota: tx('#87705C', { roughness: 0.62 }, { c: 'stone_c.jpg', n: 'stone_n.jpg' }, 1.2),
       kotaPol: tx('#8F7B68', { roughness: 0.3 }, { c: 'stone_c.jpg' }, 1.2),
       kotaGreen: tx('#84948A', { roughness: 0.85 }, { c: 'stone_c.jpg', n: 'stone_n.jpg' }, 1.2),
@@ -56,12 +43,12 @@
       terr: tx('#CFC3AE', { roughness: 0.8 }, { c: 'stone_c.jpg', n: 'stone_n.jpg' }, 1.4),
       wood: tx('#D9B78D', { roughness: 0.6 }, { c: 'wood_c.jpg', n: 'wood_n.jpg' }, 1.2),
       deck: tx('#BF9266', { roughness: 0.7 }, { c: 'wood_c.jpg', n: 'wood_n.jpg' }, 1.0),
-      fabric: tx('#D8CFC2', { roughness: 1 }, { c: 'fabric_c.jpg', n: 'fabric_n.jpg' }, 0.5, 3),
-      fabricDark: tx('#9F9486', { roughness: 1 }, { c: 'fabric_c.jpg', n: 'fabric_n.jpg' }, 0.5, 3),
+      fabric: F4.fabricMat('oat'),
+      fabricDark: F4.fabricMat('stone'),
       linen: tx('#F0ECE4', { roughness: 1 }, { n: 'linen_n.jpg' }, 0.6, 2),
-      sage: tx('#8F9A86', { roughness: 1 }, { n: 'linen_n.jpg' }, 0.6, 2),
-      rug: tx('#D5CBBB', { roughness: 1 }, { c: 'fabric_c.jpg', n: 'linen_n.jpg' }, 0.6),
-      grass: tx('#A9BA8A', { roughness: 1 }, { c: 'grass_c.jpg', n: 'grass_n.jpg' }, 1.6),
+      sage: F4.fabricMat('sage'),
+      rug: F4.fabricMat('#D9CFC1', 'linen'),
+      grass: tx('#C3CFA2', { roughness: 1 }, { c: 'grass_c.jpg', n: 'grass_n.jpg' }, 1.6),
       granite: tx('#343436', { roughness: 0.18 }, { c: 'granite_c.jpg' }, 1),
       lacquer: std('#F1EEE8', { roughness: 0.4 }),
       olive: std('#A9ACAE', { roughness: 0.5 }),
@@ -72,7 +59,7 @@
       shineGrey: std('#8D9095', { roughness: 0.45, metalness: 0.35 }),
       rod: std('#4B4E52', { roughness: 0.4, metalness: 0.55 }),
       pillar: std('#ADA69C', { roughness: 0.85 }),
-      statuario: tx('#F4F2EE', { roughness: 0.22 }, { c: 'marble_c.jpg', n: 'marble_n.jpg' }, 2.4),
+      statuario: tx('#FFFFFF', { roughness: 0.2 }, { c: 'marble_white_c.jpg' }, 3),
       frosted: new T.MeshPhysicalMaterial({ color: '#F4F4F2', transparent: true, opacity: 0.72, roughness: 0.55, metalness: 0, side: T.DoubleSide, depthWrite: false }),
       soil: std('#4A3B2C', { roughness: 1 }),
       steel: std('#C4C6C8', { roughness: 0.32, metalness: 0.9 }),
@@ -84,7 +71,7 @@
       leaf: std('#4A6B42', { roughness: 0.9 }), leaf2: std('#67884F', { roughness: 0.9 }), leaf3: std('#3A5837', { roughness: 0.9 }),
       trunk: std('#75604A', { roughness: 1 }), rock: tx('#77746E', { roughness: 0.95 }, { n: 'stone_n.jpg' }, 1),
       glass: new T.MeshPhysicalMaterial({ color: '#DDE7E6', transparent: true, opacity: 0.14, roughness: 0.04, metalness: 0, envMapIntensity: 1.5, depthWrite: false, side: T.DoubleSide }),
-      sheer: new T.MeshStandardMaterial({ color: '#F1ECE2', transparent: true, opacity: 0.46, roughness: 1, side: T.DoubleSide, depthWrite: false }),
+      sheer: new T.MeshStandardMaterial({ color: '#F6F2EA', transparent: true, opacity: 0.5, roughness: 1, side: T.DoubleSide, depthWrite: false }),
       water: new T.MeshPhysicalMaterial({ color: '#56B6C0', transparent: true, opacity: 0.8, roughness: 0.06, metalness: 0.1, envMapIntensity: 1.4 }),
       poolTile: std('#C6E2E1', { roughness: 0.3 }),
       onyx: tx('#EBD3A4', { roughness: 0.22, emissive: new T.Color('#FFCB86'), emissiveIntensity: 0.4 }, { c: 'marble_c.jpg' }, 2.9),
@@ -110,18 +97,21 @@
   }
   function applyTheme(th, quiet) {
     Object.assign(THEME, th); const m = M || mats();
-    m.wall.color.set(THEME.wall); m.fabric.color.set(THEME.fabric); m.sage.color.set(THEME.accent); m.lacquer.color.set(THEME.joinery);
-    m.olive.color.set(THEME.kitchen); m.fins.color.set(THEME.fins); m.frame.color.set(THEME.frame);
-    m.fabricDark.color.set(THEME.fabric).multiplyScalar(0.72); m.rug.color.set(THEME.fabric).lerp(new T.Color('#ffffff'), 0.15);
-    const F = FLOORS_T[THEME.floor] || FLOORS_T.marble; m.marble.color.set(F.color); m.marble.roughness = F.rough;
-    setMap(m.marble, 'map', F.c, true, F.rep); setMap(m.marble, 'normalMap', F.n, false, F.rep);
-    if (!quiet) try { localStorage.setItem('b4-theme3', JSON.stringify(THEME)); } catch (e) {}
+    m.wall.color.set(THEME.wall); m.ceiling.color.set(THEME.wall); m.lacquer.color.set(THEME.joinery); m.fins.color.set(THEME.fins); m.frame.color.set(THEME.frame);
+    const F = FLOORS_T[THEME.floor] || FLOORS_T.beige;
+    for (const [mt, file] of [[m.marble, F.c], [m.marbleFloor, F.f]]) { mt.color.set(F.color); mt.roughness = F.rough; const key = (mt.userData.stone = THEME.floor + file); setMap(mt, 'map', file, true).then((t) => { if (t && mt.userData.stone === key) mt.color.set('#ffffff'); }); }
+    if (!quiet) try { localStorage.setItem('b4-theme4', JSON.stringify(THEME)); } catch (e) {}
   }
+
+  /** the shared materials, with this floor's own oak in place of plain wood */
+  const floorM = {};
+  function matsFor(id) { const m = mats(); if (!floorM[id]) { const s = F4.slots(id); floorM[id] = Object.assign(Object.create(m), { wood: s.oak, oakNW: s.oakNW, oakSW: s.oakSW, kWood: s.kWood, kGlass: s.kGlass }); } return floorM[id]; }
+  F4.onChange((id) => { if (floorM[id]) window.dispatchEvent(new CustomEvent('b4-finish', { detail: id })); });
 
   /* ============================ geometry helpers ============================ */
   function scaleUV(g, w, h, d, t) { const uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, uv.getX(i) * dims[f][0] / t, uv.getY(i) * dims[f][1] / t); } }
   function box(w, h, d, mat, x = 0, y = 0, z = 0, cast = true) { const g = new T.BoxGeometry(w, h, d); if (mat.userData.tile) scaleUV(g, w, h, d, mat.userData.tile); const m = new T.Mesh(g, mat); m.position.set(x, y + h / 2, z); m.castShadow = cast; m.receiveShadow = true; return m; }
-  function rbox(w, h, d, r, mat, x = 0, y = 0, z = 0) { const g = AD.RoundedBoxGeometry ? new AD.RoundedBoxGeometry(w, h, d, 3, Math.max(0.004, Math.min(r, w / 2 - 0.002, h / 2 - 0.002, d / 2 - 0.002))) : new T.BoxGeometry(w, h, d); const m = new T.Mesh(g, mat); m.position.set(x, y + h / 2, z); m.castShadow = true; m.receiveShadow = true; return m; }
+  function rbox(w, h, d, r, mat, x = 0, y = 0, z = 0) { let g = AD.RoundedBoxGeometry ? new AD.RoundedBoxGeometry(w, h, d, 3, Math.max(0.004, Math.min(r, w / 2 - 0.002, h / 2 - 0.002, d / 2 - 0.002))) : new T.BoxGeometry(w, h, d); if (mat.userData.tile) g = CAT.h.projUV(g, mat.userData.tile); const m = new T.Mesh(g, mat); m.position.set(x, y + h / 2, z); m.castShadow = true; m.receiveShadow = true; return m; }
   function cyl(r, h, mat, x = 0, y = 0, z = 0, seg = 28, r2) { const m = new T.Mesh(new T.CylinderGeometry(r2 === undefined ? r : r2, r, h, seg), mat); m.position.set(x, y + h / 2, z); m.castShadow = true; m.receiveShadow = true; return m; }
   function blob(r, mat, x, y, z, sy = 1) { const m = new T.Mesh(new T.IcosahedronGeometry(r, 2), mat); m.position.set(x, y, z); m.scale.y = sy; m.castShadow = true; return m; }
   function shapeOf(pts, holes) { const s = new T.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, -y) : s.moveTo(x, -y))); (holes || []).forEach((r) => { const p = new T.Path(); p.moveTo(r[0], -r[1]); p.lineTo(r[0], -r[3]); p.lineTo(r[2], -r[3]); p.lineTo(r[2], -r[1]); p.lineTo(r[0], -r[1]); s.holes.push(p); }); return s; }
@@ -206,8 +196,10 @@
     return g;
   }
 
+  const isMovable = (f) => { const d = CAT.defFor(f); return d ? !d.fixed : MOVABLE.has(f.t) || !!f.added; };
   function buildFurn(f, opt = {}) {
-    const m = mats(), face = f.face || 'n', swap = face === 'e' || face === 'w';
+    if (CAT.defFor(f)) return CAT.build(f, { M: matsFor(opt.floorId || 'f1'), floorId: opt.floorId || 'f1', lite: !!opt.shell });
+    const m = matsFor(opt.floorId || 'f1'), face = f.face || 'n', swap = face === 'e' || face === 'w';
     let w = swap ? f.d : f.w, d = swap ? f.w : f.d, hw = w / 2, hd = d / 2;
     const g = new T.Group(); const lite = opt.shell;
     switch (f.t) {
@@ -320,7 +312,12 @@
       case 'planter': { g.add(box(w, 0.42, d, m.wall, 0, 0, 0)); const n = Math.max(2, Math.round(Math.max(w, d) / 0.34)), r = Math.min(w, d) * (f.dense ? 0.5 : 0.6); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n - 0.5; g.add(blob(r * (0.8 + ((i * 29) % 10) / 25), [m.leaf, m.leaf2, m.leaf3][i % 3], w >= d ? t * w : 0, 0.5 + ((i * 13) % 10) / 50, w >= d ? 0 : t * d, 1.15)); } break; }
       case 'vineplanter': { g.add(box(w, 0.4, d, m.wall, 0, 0, 0)); const n = Math.round(w / 0.26); for (let i = 0; i < n; i++) { const x = -hw + (w / n) * (i + 0.5); g.add(blob(0.2, i % 2 ? m.leaf : m.leaf2, x, 0.5, 0)); const len = 0.5 + ((i * 37) % 9) / 8; g.add(box(0.07, len, 0.06, i % 2 ? m.leaf3 : m.leaf, x + 0.04, -len + 0.1, (f.y < 0 ? -1 : 1) * (hd - 0.02), false)); } break; }
       case 'fins': { const n = Math.round(d / 0.2), fh = f.h75 ? 0.75 * H : H + SLAB, fy = f.h75 ? 2.4 - 0.75 * H : -SLAB; for (let i = 0; i < n; i++) g.add(box(w * 0.9, fh, 0.045, m.fins, 0, fy, -hd + (d / n) * (i + 0.5))); break; }
-      case 'curtain': { const n = Math.max(4, Math.round(w / 0.14)); for (let i = 0; i < n; i++) g.add(box(w / n + 0.01, H - 0.1, 0.015, m.sheer, -hw + (w / n) * (i + 0.5), 0.03, i % 2 ? 0.03 : -0.03, false)); g.add(box(w, 0.04, 0.09, m.wall, 0, H - 0.05, 0, false)); break; }
+      case 'curtain': {                                                                     // sheer in soft waves across the glass, with a stack of heavier linen drawn to each end
+        const wave = (len, x0, amp, waves, mat, z) => { const q = new T.PlaneGeometry(len, H - 0.09, Math.max(8, Math.round(waves * 10)), 1), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const u = (p.getX(i) + len / 2) / len, y = p.getY(i); p.setZ(i, Math.sin(u * waves * 6.283) * amp * (y > 0 ? 0.75 : 1) + Math.sin(u * waves * 2.1 + 1) * amp * 0.25); } { const uv = q.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * len / 0.35, uv.getY(i) * H / 0.35); } q.computeVertexNormals(); const c = new T.Mesh(q, mat); c.position.set(x0, 0.02 + (H - 0.09) / 2, z); c.castShadow = false; c.receiveShadow = true; g.add(c); };
+        const st = Math.min(0.32, w * 0.12), drape = m.drape || (mats().drape = Object.assign(F4.fabricMat('#CFC6BA', 'linen').clone(), { side: T.DoubleSide }));
+        wave(w - 0.04, 0, 0.028, w / 0.17, m.sheer, -0.01); for (const s of [-1, 1]) wave(st, s * (hw - st / 2), 0.034, st / 0.075, drape, 0.045);
+        g.add(box(w, 0.035, 0.1, m.wall, 0, H - 0.045, 0, false)); break;
+      }
       case 'floorlamp': { g.add(cyl(0.14, 0.02, m.dark, 0, 0, 0)); g.add(cyl(0.01, 1.48, m.brass, 0, 0, 0, 8)); const s = new T.Mesh(new T.CylinderGeometry(0.14, 0.19, 0.28, 28, 1, true), m.shade); s.position.y = 1.56; g.add(s); g.userData.light = { y: 1.45, color: '#FFD3A0', i: 2.2 }; break; }
       case 'mandir': {
         w = f.w; d = f.d; hw = w / 2; hd = d / 2; g.userData.rot = face === 'e' ? Math.PI : 0;       // built with its back on -x
@@ -471,7 +468,7 @@
   /* ============================ walls ============================ */
   let DOORS = null;
   function buildWall(wl, floor, parent, col) {
-    const [x1, y1, x2, y2, t = 'w', o = {}] = wl, m = mats();
+    const [x1, y1, x2, y2, t = 'w', o = {}] = wl, m = matsFor(floor.id);
     const len = Math.hypot(x2 - x1, y2 - y1); if (len < 0.02) return;
     const g = new T.Group();
     const ext = floor.id !== 'g' && (x1 === x2 ? (x1 <= 0.001 || x1 >= floor.w - 0.001) : (y1 <= 0.001 || y1 >= floor.h - 0.001));
@@ -522,7 +519,7 @@
 
   /* ============================ stairs (dog-leg, generated from the stair room) ============================ */
   function buildStairs(parent, R, floor, col) {
-    const m = mats(), [x0, y0, x1, y1] = R, mid = (x0 + x1) / 2, LD = 1.0, n = 10, run = (y1 - y0 - LD) / n, lvl = floor.level;
+    const m = matsFor(floor.id), [x0, y0, x1, y1] = R, mid = (x0 + x1) / 2, LD = 1.0, n = 10, run = (y1 - y0 - LD) / n, lvl = floor.level;
     const up = lvl < 4, down = lvl > 0, F = lvl === 0 ? 3.3 : 3.2, Fd = lvl === 1 ? 3.3 : 3.2, wa = mid - x0 - 0.05, g = new T.Group();
     /** one flight: rises from yLow to yHigh; dir +1 = rising northwards (toward y0), -1 = rising southwards */
     const flight = (xc, dir, base, total) => {
@@ -545,10 +542,10 @@
 
   /* ============================ one level ============================ */
   function buildLevel(floor, opt = {}) {
-    const m = mats(), shell = !!opt.shell, group = new T.Group(), ceil = new T.Group(), stat = new T.Group();
+    const m = matsFor(floor.id), shell = !!opt.shell, group = new T.Group(), ceil = new T.Group(), stat = new T.Group();
     const out = { group, ceil, col: [], boxes: [], roomMeshes: [], hl: {}, items: [], lights: [], floor, doors: [] }; DOORS = shell ? null : out.doors;
     ceil.userData.keep = true; group.add(stat);
-    const matFor = (k) => ({ wet: m.kota, core: m.marble, stair: m.stairBeige, bal: m.kotaGreen, out: m.beige, pave: m.beige, lawn: m.grass, pit: m.marble, terr: m.terr })[k] || m.marble;
+    const matFor = (k) => ({ wet: m.kota, core: m.marbleFloor, stair: m.stairBeige, bal: m.kotaGreen, out: m.beige, pave: m.beige, lawn: m.grass, pit: m.marble, terr: m.terr })[k] || m.marbleFloor;
     const E = floor.id === 'g' ? 0 : 0.45;                                // the 0.45 m elevation feature all round
     const outline = rectPts([-E, -E, floor.w + E, floor.h + E]);
 
@@ -574,7 +571,9 @@
     if (floor.dbl) { const [a, b, c, d] = floor.dbl; stat.add(box(0.12, 5.8 - H, d - b, m.wall, a, H, (b + d) / 2)); stat.add(box(0.016, 1.0, d - b - 0.2, m.glass, a + 0.07, H + SLAB + 0.05, (b + d) / 2, false)); }
     if (floor.voidR) { const [a, b, c, d] = floor.voidR, D = H + SLAB;
       stat.add(box(c - a, D, 0.012, m.glass, (a + c) / 2, -D, b, false)); stat.add(box(0.012, D, d - b, m.glass, c, -D, (b + d) / 2, false)); stat.add(box(0.12, D, d - b, m.wall, a, -D, (b + d) / 2));
-      stat.add(rbox(0.78, 0.5, 0.78, 0.1, m.linen, a + 1.0, -D + 0.1, b + 0.85)); stat.add(rbox(0.78, 0.5, 0.78, 0.1, m.linen, a + 2.4, -D + 0.1, b + 0.85)); stat.add(box(2.6, 0.012, 1.5, m.rug, (a + c) / 2, -D + 0.004, b + 1.05, false)); }
+      // looking down from the gallery you see the real furniture of the floor below, not stand-ins
+      const below = !shell && (window.FLOORS || []).find((q) => q.level === floor.level - 1);
+      if (below) below.furn.forEach((q) => { const cx = q.x + q.w / 2, cy = q.y + q.d / 2; if (q.t === 'onyx' || q.t === 'curtain' || cx < a || cx > c || cy < b || cy > d) return; const it = buildFurn(q, { shell: true, floorId: below.id }); if (it) { it.position.y -= D; stat.add(it); } }); }
     (floor.columns || []).forEach(([x, y]) => { stat.add(box(0.45, 3.0, 0.6, m.pillar, x + 0.225, 0, y + 0.3)); out.boxes.push({ x1: x, y1: y, x2: x + 0.45, y2: y + 0.6, fixed: true }); });   // wider greige pillars below, white above
 
     // ceilings / soffits (skipped for the stacked exterior, where the next slab is the ceiling)
@@ -595,12 +594,13 @@
     // lighting: warm downlights (2700–3000K) + cove strips
     const lit = shell ? stat : ceil;
     for (const r of floor.rooms) {
-      if (['void', 'lawn', 'pool'].includes(r.kind)) continue;
+      if (r.tall || ['void', 'lawn', 'pool'].includes(r.kind)) continue;                     // no ceiling at this height in the double-height retreat
       const [a, b, c, d] = bbox(roomPts(r)), cx = (a + c) / 2, cy = (b + d) / 2;
       if (floor.openAir && !(floor.roof && cx > floor.roof[0] && cx < floor.roof[2] && cy > floor.roof[1] && cy < floor.roof[3])) continue;
       const yy = floor.id === 'g' ? 2.98 : H - 0.01, big = (c - a) * (d - b) > 9;
       const spots = shell ? (big ? [[cx, cy]] : []) : big ? [[cx, b + (d - b) * 0.27], [cx, b + (d - b) * 0.73]] : [[cx, cy]];
-      for (const [x, z] of spots) {
+      for (let [x, z] of spots) {
+        const cn = (floor.furn || []).find((q) => q.design === 'bed-nw' && x > q.x - 0.3 && x < q.x + q.w + 0.3 && z > q.y && z < q.y + q.d); if (cn) x = cn.x + cn.w + 0.45;   // keep ceiling lights out of the bed's oak canopy
         if (!shell) for (const [ox, oz] of [[-0.5, 0], [0.5, 0]]) { const disc = new T.Mesh(new T.CircleGeometry(0.045, 16), m.glow); disc.rotation.x = Math.PI / 2; disc.position.set(x + ox, yy - 0.002, z + oz); lit.add(disc); }
         const pl = new T.PointLight('#FFD3A0', 1, 8, 1.8); pl.position.set(x, yy - 0.4, z); pl.userData.base = big ? 5 : 3; group.add(pl); out.lights.push(pl);
       }
@@ -612,13 +612,13 @@
     // furniture
     const list = opt.furn || floor.furn;
     list.forEach((f, i) => {
-      if (shell && !FACADE.has(f.t)) return;
-      const g = buildFurn(f, { shell }); if (!g) return;
-      const movable = !shell && (MOVABLE.has(f.t) || f.added);
+      const def = CAT.defFor(f); if (shell && !def && !FACADE.has(f.t)) return;
+      const g = buildFurn(f, { shell, floorId: floor.id }); if (!g) return;
+      const movable = !shell && isMovable(f);
       g.userData = { ...g.userData, f, idx: f.idx !== undefined ? f.idx : i, movable };
       if (g.userData.light && (!shell || ['onyx', 'firetable', 'poolflush', 'pergola', 'fountain'].includes(f.t))) { const L = g.userData.light; const pl = new T.PointLight(L.color, 1, 7, 1.8); pl.position.set(L.x || 0, L.y, L.z || 0); pl.userData.base = L.i; pl.userData.accent = true; g.add(pl); out.lights.push(pl); }
       if (movable) { g.userData.keep = true; g.traverse((o) => { o.userData.item = g; }); group.add(g); out.items.push(g); } else stat.add(g);
-      if (!NOCOLLIDE.has(f.t) && !(f.base < 0 && f.t !== 'pitbench')) { const b = { x1: f.x, y1: f.y, x2: f.x + f.w, y2: f.y + f.d, item: g, t: f.t }; g.userData.box = b; out.boxes.push(b); }
+      if (!NOCOLLIDE.has(f.t) && !(f.base < 0 && f.t !== 'pitbench')) { g.userData.boxes = CAT.footprint(f).map((r) => ({ ...r, item: g, t: f.t })); out.boxes.push(...g.userData.boxes); }
     });
     mergeStatic(stat); mergeStatic(ceil);
     return out;
@@ -628,7 +628,7 @@
   function buildSite() {
     const m = mats(), g = new T.Group(), s = new T.Group(); g.add(s);
     const rnd = (() => { let a = 1337; return () => ((a = (a * 16807) % 2147483647) / 2147483647); })();
-    const gm = m.grass.clone(); gm.color = new T.Color('#8EA070'); gm.userData = { tile: 2.4 };
+    const gm = m.grass.clone(); gm.color = new T.Color('#D6E0B4'); gm.userData = { tile: 2.4 };
     const gs = new T.Shape(); gs.absarc(0, 0, 64, 0, Math.PI * 2, false); const gh = new T.Path(); gh.moveTo(-4.9, -9.5); gh.lineTo(4.85, -9.5); gh.lineTo(4.85, 9.5); gh.lineTo(-4.9, 9.5); gh.lineTo(-4.9, -9.5); gs.holes.push(gh);
     const ground = new T.Mesh(new T.ShapeGeometry(gs, 64), gm); { const uv = ground.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2.8, uv.getY(i) / 2.8); }
     ground.rotation.x = -Math.PI / 2; ground.position.set(4.9, -0.06, 9.5); ground.receiveShadow = true; ground.userData.keep = true; g.add(ground);
@@ -694,5 +694,5 @@
     return { group: g, plotLite: lite, groundMat: gm };
   }
 
-  window.B4 = { T, H, SLAB, ROT, MOVABLE, NOCOLLIDE, mats, applyTheme, THEME: () => THEME, PRESETS, FLOORS_T, buildLevel, buildFurn, buildSite, roomPts, bbox, box, setAniso: (a) => { maxAniso = a; } };
+  window.B4 = { T, H, SLAB, ROT, MOVABLE, NOCOLLIDE, mats, matsFor, isMovable, footprint: CAT.footprint, applyTheme, resetTheme: () => applyTheme({ ...THEME0 }), THEME: () => THEME, FLOORS_T, buildLevel, buildFurn, buildSite, roomPts, bbox, box, setAniso: (a) => { maxAniso = a; F4.setAniso(a); } };
 })();

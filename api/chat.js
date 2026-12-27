@@ -15,6 +15,10 @@ export default async function handler(req, res) {
   const apiKey = process.env.GEMINI_API_KEY;
   const { contents, systemInstruction, tools } = req.body || {};
 
+  if (!apiKey) {
+    return res.status(503).json({ error: 'The AI guide is not set up yet (GEMINI_API_KEY is missing on the server).' });
+  }
+
   if (!contents) {
     return res.status(400).json({ error: 'Missing contents' });
   }
