@@ -14,7 +14,7 @@
     onLevelHover: (id) => { const c = $('#heroCard'); body.classList.toggle('lvl', !!id); $$('#floorRail button').forEach((b) => b.classList.toggle('on', b.dataset.id === id)); if (!id) return; const f = byId(id), a = world.levelAnchor(id); $('#hcNum').textContent = f.short; $('#hcTitle').textContent = f.title; $('#hcTag').textContent = f.tag; if (innerWidth > 900) { c.style.left = Math.min(innerWidth - 300, a.x + innerWidth * 0.14) + 'px'; c.style.top = a.y - 50 + 'px'; } },
     onLevel: (id) => toLevel(id), onMode: setMode, onRoom: showRoom,
     onHover: (id) => $$('#roomList button').forEach((b) => b.classList.toggle('hover', b.dataset.id === id)),
-    onSelect: drawEdit, onPlace: drawPlace, onHint: (t) => { if (world.ghost) { const p = $('#placeBar'); p.classList.remove('no'); void p.offsetWidth; p.classList.add('no'); } else hint(t, 5000); }, onHistory: () => drawUndo(), onUndo: () => undoAny(),
+    onSelect: drawEdit, onPlace: drawPlace, onHint: (t) => { if (world.ghost) { const p = $('#placeBar'); p.classList.remove('no'); void p.offsetWidth; p.classList.add('no'); } else hint(t, 5000); }, onDoor: (k) => drawDoor(k), onHistory: () => drawUndo(), onUndo: () => undoAny(),
     onWhere: (w) => { if (plan) plan.setMe(w.x, w.y, w.yaw); const r = world.roomAt(w.x, w.y); if (r && r.id !== lastRoom) showRoom(r.id); $('#liftBtn').hidden = !(r && /lift|lobby|stair/.test(r.id)); },
   });
   window.b4world = world;
@@ -61,7 +61,7 @@
     plan = window.Plan2D.render($('#miniPlan'), f, { onSelect: (rid) => step(() => world.enterRoom(rid)) }, { rot: false, mini: true });
     history.replaceState(null, '', `#level-${f.short.toLowerCase()}`);
   }
-  function setMode(m) { mode = m; body.classList.toggle('walk', m === 'walk'); $('#walkBtn').textContent = m === 'walk' ? 'Dollhouse' : 'Walk inside'; $('#backLabel').textContent = m === 'walk' ? 'Dollhouse' : 'The House'; $('#fvBack').setAttribute('aria-label', m === 'walk' ? 'Back to the dollhouse view' : 'Back to the house');
+  function setMode(m) { mode = m; $('#doorBar').hidden = true; body.classList.toggle('walk', m === 'walk'); $('#walkBtn').textContent = m === 'walk' ? 'Dollhouse' : 'Walk inside'; $('#backLabel').textContent = m === 'walk' ? 'Dollhouse' : 'The House'; $('#fvBack').setAttribute('aria-label', m === 'walk' ? 'Back to the dollhouse view' : 'Back to the house');
     $('#mini').hidden = m !== 'walk'; $('#roomCard').hidden = m !== 'walk' || !lastRoom; $('#joy').hidden = !(m === 'walk' && touch); if (m !== 'walk') $('#liftBtn').hidden = true;
     hint(m === 'walk' ? (touch ? 'Drag to look · joystick to walk · tap the floor to go there · tap furniture to edit it' : 'Drag to look · W A S D or click the floor to walk · click furniture to edit it, drag to move it') : touch ? 'Drag to turn the model · pinch to zoom · tap a room to step inside' : 'Drag to turn the model · scroll to zoom · click a room to step inside, or a piece of furniture to edit it'); }
   function showRoom(id) { const r = current && current.rooms.find((x) => x.id === id); if (!r) return; lastRoom = id; const rc = $('#roomCard'); rc.hidden = mode !== 'walk';
@@ -72,16 +72,26 @@
   $$('.time button').forEach((b) => b.addEventListener('click', () => setTime(b.dataset.n === '1'))); press($$('.time button'), (x) => x.dataset.n === '0');
   $('#liftBtn').addEventListener('click', () => { $('#fvRail').classList.add('pulse'); hint('Lift: pick a level on the right'); setTimeout(() => $('#fvRail').classList.remove('pulse'), 4000); });
   /* ---------- undo: one button for furniture, kitchens, oaks, marble and house colours, latest change first ---------- */
-  const styles = [], snap = () => JSON.stringify({ f: Object.fromEntries(ORDER.map((id) => [id, F4.get(id)])), th: B.THEME() });
+  const styles = [], snap = () => JSON.stringify({ f: Object.fromEntries(ORDER.map((id) => [id, F4.get(id)])), th: B.THEME(), d: F4.allDoors() });
   function drawUndo() { const n = world.lastEdit() || styles.length; $$('.undo').forEach((b) => { b.disabled = !n; }); }
   /** run a colour or finish change so that it can be undone; quick repeats with the same key (dragging a colour picker) are one step */
   function styled(fn, key) { const was = snap(); fn(); if (snap() === was) return; const l = styles[styles.length - 1], t = performance.now(); if (key && l && l.key === key && t - l.t < 1500) l.t = t; else styles.push({ key, t, was }); if (styles.length > 60) styles.shift(); drawUndo(); }
   function undoAny() {
     if (world.ghost) { world.cancelPlace(); return true; } const l = styles[styles.length - 1], w = world.lastEdit(); if (!l && !w) return false; let ok = true;
-    if (l && l.t >= w) { styles.pop(); const o = JSON.parse(l.was); for (const id in o.f) if (JSON.stringify(F4.get(id)) !== JSON.stringify(o.f[id])) F4.set(id, o.f[id]); world.setTheme(o.th); } else ok = world.undo();
+    if (l && l.t >= w) { styles.pop(); const o = JSON.parse(l.was); for (const id in o.f) if (JSON.stringify(F4.get(id)) !== JSON.stringify(o.f[id])) F4.set(id, o.f[id]); world.setTheme(o.th); F4.allDoors(o.d); drawDoor(doorKey); } else ok = world.undo();
     if (!$('#cust').hidden) syncCust(); drawUndo(); if (ok) hint('Undone', 1600); return ok;
   }
   $$('.undo').forEach((b) => b.addEventListener('click', undoAny));
+
+  /* ---------- one door: click it, then pick its oak ---------- */
+  let doorKey = null;
+  function drawDoor(k) {
+    doorKey = k; const el = $('#doorBar'); el.hidden = !k; if (!k) return; const w = F4.doorWood(k);
+    $('#doorSw').innerHTML = Object.entries(F4.WOODS).map(([v, W]) => `<button type="button" data-v="${v}" class="${v === w ? 'on' : ''}" aria-pressed="${v === w}"><i style="background:${W.color} url(assets/tex/${W.c}) center/120px"></i>${W.label}</button>`).join('');
+  }
+  $('#doorSw').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b || !doorKey) return; styled(() => F4.setDoor(doorKey, b.dataset.v)); drawDoor(doorKey); });
+  $('#doorX').addEventListener('click', () => drawDoor(null));
+  F4.onChange(() => doorKey && drawDoor(doorKey));
 
   /* ---------- panels ---------- */
   const PANELS = { add: '#addBtn', cust: '#custBtn', ai: '#aiBtn', dash: '#dashBtn' }; let opener = null;

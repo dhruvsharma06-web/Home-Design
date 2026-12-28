@@ -379,3 +379,8 @@ body.panel { --r: 440px; } body.panel .fv-rail { right: 384px; transition: right
 @media (max-width: 1279px) { .chip.undo { width: 44px; padding: 0; } .chip.undo span { display: none; } }
 @media (max-width: 900px) { .fv-controls .chip.undo { order: 2; width: 40px; } }
 @media (min-width: 1241px) and (max-width: 1350px) { #aiBtn span { display: none; } }
+
+/* door colour bar */
+.placebar.doorbar { border-top-color: var(--marble); z-index: 6; } .doorbar p { padding: 0 40px; } .doorbar .x { position: absolute; right: 4px; top: 2px; }
+.doorbar [data-v] { border: 1px solid rgba(255,255,255,.25); padding: 5px 5px 7px; font-size: 11px; min-width: 104px; color: #fff; background: none; cursor: pointer; } .doorbar [data-v] i { display: block; height: 36px; margin-bottom: 6px; }
+.doorbar [data-v].on { border-color: var(--marble); box-shadow: 0 0 0 1px var(--marble); } @media (max-width: 900px) { .doorbar [data-v] { flex: 1; min-width: 0; } }

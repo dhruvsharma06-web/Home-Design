@@ -511,11 +511,12 @@
         g.add(box(len + pw, 0.03, 0.07, m.dark, -pw / 2 + 0.02, 2.1, o.pocket * (th / 2 + 0.045), false));
       }
     }
-    else if (t === 'd') { g.add(box(len, H - 2.15, th, m.wall, 0, 2.15, 0)); if (len < 1.3 && (floor.id !== 'g' || o.leaf) && !(floor.openAir && floor.id === 't' && x1 === 1.38) && !(y1 === y2 && Math.abs(y1 - 13.85) < 0.01)) { for (const s of [-1, 1]) g.add(box(0.05, 2.15, th + 0.04, m.wood, s * (len / 2 - 0.025), 0, 0, false)); g.add(box(len, 0.05, th + 0.04, m.wood, 0, 2.1, 0, false));
+    else if (t === 'd') { g.add(box(len, H - 2.15, th, m.wall, 0, 2.15, 0)); if (len < 1.3 && (floor.id !== 'g' || o.leaf) && !(floor.openAir && floor.id === 't' && x1 === 1.38) && !(y1 === y2 && Math.abs(y1 - 13.85) < 0.01)) { const dk = floor.id + '|' + x1 + ',' + y1, dw = F4.doorMat(dk);                  // frame and leaf share the door's own oak
+      for (const s of [-1, 1]) g.add(box(0.05, 2.15, th + 0.04, dw, s * (len / 2 - 0.025), 0, 0, false)); g.add(box(len, 0.05, th + 0.04, dw, 0, 2.1, 0, false));
       // the leaf: o.hinge 'a' | 'b' = start or end of the opening, o.side 1 | -1 = which face it hangs on, o.open = angle (default: folded flat against the wall)
       const pv = new T.Group(), lw = len - 0.12, at = o.hinge === 'b' ? 1 : -1, side = o.side || 1; pv.position.set(at * (len / 2 - 0.06), 0, side * (th / 2 + 0.025)); pv.userData.keep = true;
-      pv.add(box(lw, 2.08, 0.04, m.wood, -at * lw / 2, 0.01, 0)); for (const s of [-1, 1]) pv.add(box(0.12, 0.018, 0.018, m.brass, -at * (lw - 0.1), 1.02, s * 0.05, false), box(0.03, 0.03, 0.05, m.brass, -at * (lw - 0.05), 1.014, s * 0.03, false));
-      const openA = at * side * (o.open ? (o.open * Math.PI) / 180 : Math.PI * 0.98); pv.rotation.y = openA; pv.userData.door = { open: true, openA, target: openA, seg: { x1, y1, x2, y2, r: 0.05 } }; g.add(pv); if (DOORS) DOORS.push(pv); } }
+      pv.add(box(lw, 2.08, 0.04, dw, -at * lw / 2, 0.01, 0)); for (const s of [-1, 1]) pv.add(box(0.12, 0.018, 0.018, m.brass, -at * (lw - 0.1), 1.02, s * 0.05, false), box(0.03, 0.03, 0.05, m.brass, -at * (lw - 0.05), 1.014, s * 0.03, false));
+      const openA = at * side * (o.open ? (o.open * Math.PI) / 180 : Math.PI * 0.98); pv.rotation.y = openA; pv.userData.door = { open: true, openA, target: openA, key: dk, seg: { x1, y1, x2, y2, r: 0.05 } }; g.add(pv); if (DOORS) DOORS.push(pv); } }
     else if (t === 'r') { g.add(box(len, 1.05, 0.016, m.glass, 0, 0.02, 0, false)); g.add(box(0.04, 1.08, 0.04, m.frame, -len / 2 + 0.02, 0, 0, false)); }   // frameless glass, one thin post at the start
     else if (t === 'c') {                                                                   // compound: 1.5 ft Shine Grey wall; metal fence above, or glass at the back (south)
       g.add(box(len, 0.45, th, m.shineGrey, 0, 0, 0));

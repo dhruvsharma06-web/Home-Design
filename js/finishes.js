@@ -80,11 +80,23 @@
   function slots(id) { if (slotSets[id]) return slotSets[id]; const s = (slotSets[id] = { oak: newWood(), oakNW: newWood(), oakSW: newWood(), kWood: newWood(), kGlass: newGlass() }); sync(id); return s; }
   function sync(id) { const s = slotSets[id]; if (!s) return; const f = get(id), K = KITCHENS[f.kitchen]; paintWood(s.oak, f.oak); paintWood(s.oakNW, f.oakNW); paintWood(s.oakSW, f.oakSW); paintWood(s.kWood, K.wood); paintGlass(s.kGlass, K.glass); }
 
+  /* ---------------- single doors: each may have its own oak, otherwise it follows the floor ---------------- */
+  const DKEY = 'b4-doors1', doorMats = {}; let doors = {};
+  const setDoors = (o) => { doors = {}; for (const k in o || {}) if (Object.prototype.hasOwnProperty.call(WOODS, o[k])) doors[k] = o[k]; };
+  try { setDoors(JSON.parse(localStorage.getItem(DKEY) || '{}')); } catch (e) { doors = {}; }
+  const doorWood = (k) => doors[k] || get(k.split('|')[0]).oak;
+  const paintDoors = (id) => { for (const k in doorMats) if (!id || k.startsWith(id + '|')) { const w = doorWood(k); if (doorMats[k].userData.wood !== w) paintWood(doorMats[k], w); } };
+  const doorMat = (k) => doorMats[k] || (doorMats[k] = paintWood(newWood(), doorWood(k)));
+  const saveDoors = () => { paintDoors(); try { localStorage.setItem(DKEY, JSON.stringify(doors)); } catch (e) {} };
+  /** wood = WOODS key, or null to follow the floor again */
+  function setDoor(k, wood) { const o = { ...doors }; if (wood) o[k] = wood; else delete o[k]; setDoors(o); saveDoors(); }
+  const allDoors = (o) => { if (o) { setDoors(o); saveDoors(); } return { ...doors }; };
+
   const subs = [], emit = (id) => subs.forEach((f) => f(id));
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
   /** set('f1', {kitchen:'onyx-silver'}) or set('all', {...}). Changing the kitchen alone leaves the other oaks as they are. */
-  function set(id, patch) { const ids = id === 'all' ? ['f1', 'f2', 'f3'] : [id]; for (const i of ids) { state[i] = state[i] || {}; for (const k in patch) if (valid(i, k, patch[k])) state[i][k] = patch[k]; sync(i); emit(i); } save(); }
-  function reset(id) { const ids = id ? [id] : Object.keys(DEFAULTS); for (const i of ids) { delete state[i]; sync(i); emit(i); } save(); }
+  function set(id, patch) { const ids = id === 'all' ? ['f1', 'f2', 'f3'] : [id]; for (const i of ids) { state[i] = state[i] || {}; for (const k in patch) if (valid(i, k, patch[k])) state[i][k] = patch[k]; sync(i); paintDoors(i); emit(i); } save(); }
+  function reset(id) { const ids = id ? [id] : Object.keys(DEFAULTS); for (const i of ids) { delete state[i]; sync(i); emit(i); } save(); if (id) paintDoors(id); else allDoors({}); }
 
-  window.B4F = { WOODS, GLASS, KITCHENS, MARBLES, FABRICS, DEFAULTS, get, set, reset, slots, woodMat, glassMat, fabricMat, tex, setMap, onChange: (f) => subs.push(f), setAniso: (a) => { aniso = a; } };
+  window.B4F = { WOODS, GLASS, KITCHENS, MARBLES, FABRICS, DEFAULTS, get, set, reset, slots, doorMat, doorWood, setDoor, allDoors, woodMat, glassMat, fabricMat, tex, setMap, onChange: (f) => subs.push(f), setAniso: (a) => { aniso = a; } };
 })();

@@ -273,7 +273,7 @@
         if (this.drag) { this._endDrag(true); return; } if (moved > 8 || this.tween || this.diving || d.btn !== 0) return; pos(e);
         if (this.mode === 'ext') { const id = this._pickLevel(); if (id && this.cb.onLevel) this.cb.onLevel(id); return; }
         if (this.ghost) { this._ghostClick(); return; }
-        const hit = this._pick(), had = this.selected; if (hit && hit.item) { this._select(hit.item); return; } if (hit && hit.door) { this.toggleDoor(hit.door); return; }
+        const hit = this._pick(), had = this.selected; if (this.cb.onDoor) this.cb.onDoor((hit && hit.door && hit.door.userData.door.key) || null); if (hit && hit.item) { this._select(hit.item); return; } if (hit && hit.door) { this.toggleDoor(hit.door); return; }
         if (had) this._select(null);
         if (this.mode === 'doll') { const id = !had && this._pickRoom(); if (id) this.enterRoom(id); }                                               // with a piece selected, a click elsewhere only lets go of it
         else { const p = this._aim(false, 0.4); if (p) this.walkTo = { x: p[0], y: p[1], t: 0 }; }
